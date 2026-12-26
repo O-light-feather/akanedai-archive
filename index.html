@@ -470,14 +470,7 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .action-card-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--text-strong);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
+    .action-card-title { font-size: 0.88rem; font-weight: 700; color: var(--text-strong); display: flex; align-items: center; gap: 7px; }
     .call-status {
       font-family: var(--mono);
       font-size: 0.71rem;
@@ -487,26 +480,13 @@
       color: var(--text-dim);
       background: var(--bg-panel);
     }
-    .call-status.live {
-      border-color: #3f8a65;
-      color: #3f8a65;
-      background: rgba(63, 138, 101, 0.12);
-    }
-    .call-status.ended {
-      border-color: #a64949;
-      color: #b85353;
-      background: rgba(166, 73, 73, 0.1);
-    }
+    .call-status.live { border-color: #3f8a65; color: #3f8a65; background: rgba(63, 138, 101, 0.12); }
+    .call-status.ended { border-color: #a64949; color: #b85353; background: rgba(166, 73, 73, 0.1); }
     body.mood-2 .call-status.live, body.mood-3 .call-status.live { color: #7ed4a6; }
     body.mood-2 .call-status.ended, body.mood-3 .call-status.ended { color: #e88888; }
 
     .action-card-body { padding: 14px; }
-    .action-q-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .action-q-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
     .btn-q {
       text-align: left;
       padding: 10px 13px;
@@ -519,15 +499,8 @@
       line-height: 1.5;
       transition: all 0.15s;
     }
-    .btn-q:hover:not(:disabled) {
-      border-color: var(--accent-bright);
-      background: var(--chat-me);
-    }
-    .btn-q:disabled {
-      opacity: 0.45;
-      cursor: default;
-      text-decoration: line-through;
-    }
+    .btn-q:hover:not(:disabled) { border-color: var(--accent-bright); background: var(--chat-me); }
+    .btn-q:disabled { opacity: 0.45; cursor: default; text-decoration: line-through; }
     .btn-call-start {
       width: 100%;
       padding: 11px 16px;
@@ -545,22 +518,8 @@
       transition: background 0.15s;
     }
     .btn-call-start:hover { background: #3b8264; }
-    .call-ringing-note {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--highlight);
-      text-align: center;
-      padding: 14px 10px;
-    }
-    .call-ended-note {
-      margin-top: 10px;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      color: var(--text-dim);
-      text-align: center;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-    }
+    .call-ringing-note { font-family: var(--mono); font-size: 0.8rem; color: var(--highlight); text-align: center; padding: 14px 10px; }
+    .call-ended-note { margin-top: 10px; font-family: var(--mono); font-size: 0.76rem; color: var(--text-dim); text-align: center; padding-top: 8px; border-top: 1px dashed var(--border); }
 
     .story-footer-action { margin-top: 16px; display: flex; justify-content: center; }
     .btn-story-next {
@@ -830,7 +789,7 @@
   <div class="red-flash-veil" id="red-flash-veil"></div>
   <div class="edge-phantom-layer" id="edge-phantom-layer"></div>
 
-  <!-- 初回表示モード選択 -->
+  <!-- 初回表示モード選択（日常カットでネタバレ防止） -->
   <div class="mode-overlay" id="mode-overlay">
     <div class="mode-panel">
       <div class="mode-kicker">DISPLAY &amp; EFFECT SETTING</div>
@@ -842,7 +801,7 @@
       <div class="mode-grid">
         <button type="button" class="mode-card scary-card" onclick="selectVisualMode('scary')">
           <div class="mode-thumb-wrap">
-            <img src="album_blackout.jpg" data-ext-idx="0" onerror="tryNextExt(this, 'album_blackout')" alt="リアル版プレビュー">
+            <img src="living_room.jpg" data-ext-idx="0" onerror="tryNextExt(this, 'living_room')" alt="リアル版プレビュー">
           </div>
           <span class="mode-badge scary">オリジナル / 怖さ・演出フル</span>
           <div class="mode-card-title">リアル版（写真・実写風）</div>
@@ -853,7 +812,7 @@
 
         <button type="button" class="mode-card mild-card" onclick="selectVisualMode('mild')">
           <div class="mode-thumb-wrap">
-            <img src="album_blackout_mild.jpg" data-ext-idx="0" onerror="tryNextExt(this, 'album_blackout_mild')" alt="怖さ控えめ版プレビュー">
+            <img src="living_room_mild.jpg" data-ext-idx="0" onerror="tryNextExt(this, 'living_room_mild')" alt="怖さ控えめ版プレビュー">
           </div>
           <span class="mode-badge mild">ホラー苦手向け / 緩め・マイルド</span>
           <div class="mode-card-title">怖さ控えめ版（ゆるめイラスト）</div>
@@ -977,7 +936,7 @@
     }
 
     // ---- 状態管理 ----
-    const STORAGE_KEY = 'nobuyo_slowburn_v3';
+    const STORAGE_KEY = 'nobuyo_slowburn_v4';
     function createDefaultState() {
       return {
         visualMode: null,
@@ -986,11 +945,10 @@
         activePage: 'p01',
         pageSteps: { p01: 1, p02: 1, p03: 1, p04: 1, p05: 1, p06: 1, p07: 1, p08: 1, p09: 1, p10: 1, p11: 1 },
         unreadPages: [],
-        // 現地聞き込み＆電話取材の進行状態
         interviews: {
           shop: { started: false, asked: [], ended: false },
-          mai: { status: 'idle', asked: [] },   // 'idle' | 'ringing' | 'live' | 'ended'
-          kenta: { status: 'idle', asked: [] }  // 'idle' | 'ringing' | 'live' | 'ended'
+          mai: { status: 'idle', asked: [] },
+          kenta: { status: 'idle', asked: [] }
         },
         unlockedDocs: [],
         activeDoc: null,
@@ -1017,7 +975,6 @@
               mai: { ...def.interviews.mai, ...(parsed.interviews?.mai || {}) },
               kenta: { ...def.interviews.kenta, ...(parsed.interviews?.kenta || {}) }
             };
-            // リロード時にringing状態で固まらないよう補正
             if (state.interviews.mai.status === 'ringing') state.interviews.mai.status = 'live';
             if (state.interviews.kenta.status === 'ringing') state.interviews.kenta.status = 'live';
           }
@@ -1039,7 +996,7 @@
     }
 
     // =================================================================
-    // Web Audio API サウンドエンジン（電話発信音・通話切断音を追加）
+    // Web Audio API サウンドエンジン
     // =================================================================
     let audioCtx = null;
     let audioEnabled = true;
@@ -1055,7 +1012,6 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    // 日本の電話呼び出し音（プルルル…）
     function playRingback() {
       if (!audioEnabled) return;
       try {
@@ -1066,31 +1022,20 @@
           const mod = audioCtx.createOscillator();
           const modGain = audioCtx.createGain();
           const mainGain = audioCtx.createGain();
-
-          carrier.type = 'sine';
-          carrier.frequency.setValueAtTime(400, now + offset);
-          mod.type = 'sine';
-          mod.frequency.setValueAtTime(16, now + offset);
-
+          carrier.type = 'sine'; carrier.frequency.setValueAtTime(400, now + offset);
+          mod.type = 'sine'; mod.frequency.setValueAtTime(16, now + offset);
           modGain.gain.setValueAtTime(0.032, now + offset);
           mainGain.gain.setValueAtTime(0.038, now + offset);
-
-          mod.connect(modGain);
-          modGain.connect(mainGain.gain);
-          carrier.connect(mainGain);
-          mainGain.connect(audioCtx.destination);
-
-          carrier.start(now + offset);
-          mod.start(now + offset);
-          carrier.stop(now + offset + 0.85);
-          mod.stop(now + offset + 0.85);
+          mod.connect(modGain); modGain.connect(mainGain.gain);
+          carrier.connect(mainGain); mainGain.connect(audioCtx.destination);
+          carrier.start(now + offset); mod.start(now + offset);
+          carrier.stop(now + offset + 0.85); mod.stop(now + offset + 0.85);
         };
         ringOnce(0.05);
         ringOnce(1.15);
       } catch (e) {}
     }
 
-    // 電話が切られたときの話中音（ツー・ツー・ツー…）
     function playHangupBeep() {
       if (!audioEnabled) return;
       try {
@@ -1100,14 +1045,10 @@
           const t = now + i * 0.45;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(400, t);
-          gain.gain.setValueAtTime(0.045, t);
-          gain.gain.setValueAtTime(0.0001, t + 0.24);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(t);
-          osc.stop(t + 0.26);
+          osc.type = 'sine'; osc.frequency.setValueAtTime(400, t);
+          gain.gain.setValueAtTime(0.045, t); gain.gain.setValueAtTime(0.0001, t + 0.24);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.26);
         }
       } catch (e) {}
     }
@@ -1135,7 +1076,6 @@
       const mild = isMildMode();
       if (droneNodes && droneCurrentMild === mild) return;
       if (droneNodes) stopDrone(true);
-
       try {
         ensureAudio();
         const now = audioCtx.currentTime;
@@ -1146,26 +1086,20 @@
 
         const sources = [];
         const osc1 = audioCtx.createOscillator();
-        osc1.type = 'sine';
-        osc1.frequency.setValueAtTime(mild ? 58 : 52, now);
-        osc1.connect(master);
-        osc1.start(now);
-        sources.push(osc1);
+        osc1.type = 'sine'; osc1.frequency.setValueAtTime(mild ? 58 : 52, now);
+        osc1.connect(master); osc1.start(now); sources.push(osc1);
 
         if (!mild) {
           const osc2 = audioCtx.createOscillator();
           const g2 = audioCtx.createGain();
-          osc2.type = 'triangle';
-          osc2.frequency.setValueAtTime(53.4, now);
+          osc2.type = 'triangle'; osc2.frequency.setValueAtTime(53.4, now);
           g2.gain.setValueAtTime(0.35, now);
-          osc2.connect(g2); g2.connect(master);
-          osc2.start(now); sources.push(osc2);
+          osc2.connect(g2); g2.connect(master); osc2.start(now); sources.push(osc2);
 
           const buzz = audioCtx.createOscillator();
           const buzzFilter = audioCtx.createBiquadFilter();
           const buzzGain = audioCtx.createGain();
-          buzz.type = 'sawtooth';
-          buzz.frequency.setValueAtTime(120, now);
+          buzz.type = 'sawtooth'; buzz.frequency.setValueAtTime(120, now);
           buzzFilter.type = 'bandpass'; buzzFilter.frequency.setValueAtTime(420, now); buzzFilter.Q.setValueAtTime(3.2, now);
           buzzGain.gain.setValueAtTime(0.11, now);
           buzz.connect(buzzFilter); buzzFilter.connect(buzzGain); buzzGain.connect(master);
@@ -1437,7 +1371,7 @@
     }
 
     // =================================================================
-    // インタラクティブ取材・電話データ（黙秘・核心を隠す設計）
+    // インタラクティブ取材・電話データ
     // =================================================================
     const INTERVIEW_SCRIPTS = {
       shop: {
@@ -1505,7 +1439,6 @@
       }
     };
 
-    // 取材・電話インタラクション処理
     function askShopQuestion(qKey) {
       const s = state.interviews.shop;
       if (s.asked.includes(qKey) || s.ended) return;
@@ -1565,14 +1498,12 @@
           <div class="chat-msg"><div class="chat-speaker">${q.replySpeaker}</div>${q.reply}</div>
         `;
       });
-
       const keys = ['q1', 'q2', 'q3'];
       const buttonsHtml = s.ended
         ? `<div class="call-ended-note">店主は店の奥へ引っ込んでしまった。これ以上は聞けそうにない。</div>`
         : `<div class="action-q-list">${keys.map(k => `
             <button type="button" class="btn-q" ${s.asked.includes(k) ? 'disabled' : ''} onclick="askShopQuestion('${k}')">${script[k].label}</button>
           `).join('')}</div>`;
-
       return `
         <div class="action-card">
           <div class="action-card-head">
@@ -1607,9 +1538,7 @@
       } else if (iv.status === 'ringing') {
         bodyHtml = `<div class="call-ringing-note">プルルルル…… プルルルル……（呼び出し中）</div>`;
       } else {
-        let logHtml = `
-          <div class="chat-msg"><div class="chat-speaker">${personLabel}（電話口）</div>……はい、もしもし。</div>
-        `;
+        let logHtml = `<div class="chat-msg"><div class="chat-speaker">${personLabel}（電話口）</div>……はい、もしもし。</div>`;
         iv.asked.forEach(k => {
           const q = script[k];
           logHtml += `
@@ -1617,14 +1546,12 @@
             <div class="chat-msg"><div class="chat-speaker">${q.replySpeaker}</div>${q.reply}</div>
           `;
         });
-
         const keys = ['q1', 'q2', 'q3'];
         const qButtons = iv.status === 'ended'
           ? `<div class="call-ended-note">ツーツーツー……（相手側から通話が切断されました）</div>`
           : `<div class="action-q-list">${keys.map(k => `
               <button type="button" class="btn-q" ${iv.asked.includes(k) ? 'disabled' : ''} onclick="askPhoneQuestion('${target}', '${k}')">${script[k].label}</button>
             `).join('')}</div>`;
-
         bodyHtml = `<div class="chat-list">${logHtml}</div>${qButtons}`;
       }
 
@@ -1640,7 +1567,7 @@
     }
 
     // =================================================================
-    // 全10ページ（＋隠しTRUE END）物語データ（話数表記なし・日時表記）
+    // 全10ページ（＋隠しTRUE END）物語データ（全9組の画像を組み込み）
     // =================================================================
     const PAGES = {
       'p01': {
@@ -1652,24 +1579,34 @@
         nextBtnLabel: ['台所でお茶をもらう ▼', '居間の戸棚を片付ける ▼'],
         nextPageUnlock: { id: 'p02', btnLabel: '古い布張りのアルバムを開いてみる →' },
         steps: [
-          () => `
-            <p class="narration">
-              12月も下旬に入った日曜の昼下がり。私は従兄弟のユウキと一緒に、親戚の<strong>のぶよ（高柳 信代・64歳）</strong>の家の大掃除を手伝いに来ていた。
-            </p>
-            <p class="narration">
-              冬の澄んだ陽射しが縁側から差し込み、畳の上がぽかぽかと暖かい。コタツの上には籠いっぱいの早生みかんと、少し熱めのほうじ茶。テレビからは昼の旅番組がのんびり流れている。
-            </p>
-            <div class="chat-list">
-              <div class="chat-msg">
-                <div class="chat-speaker">のぶよ</div>
-                いやあ、若い二人に来てもらえて本当に助かるわ。毎年「今年こそ物置と戸棚を片付けよう」って思うんだけど、年々億劫になっちゃってねえ。
+          () => {
+            const base = imgBase('living_room');
+            return `
+              <p class="narration">
+                12月も下旬に入った日曜の昼下がり。私は従兄弟のユウキと一緒に、親戚の<strong>のぶよ（高柳 信代・64歳）</strong>の家の大掃除を手伝いに来ていた。
+              </p>
+              <figure class="photo-figure">
+                <img class="normal-img" src="${base}.jpg" data-ext-idx="0" onerror="tryNextExt(this, '${base}')" onclick="openLightbox(this.src)" alt="冬の陽が差し込むのぶよ宅の居間とコタツ">
+                <figcaption class="photo-caption">
+                  <span>2026/12/20 13:22 高柳信代（のぶよ）宅・居間（クリックで拡大）</span>
+                  <span>縁側から冬の陽射しが差し込んでいる</span>
+                </figcaption>
+              </figure>
+              <p class="narration">
+                冬の澄んだ陽射しが縁側から差し込み、畳の上がぽかぽかと暖かい。コタツの上には籠いっぱいの早生みかんと、少し熱めのほうじ茶。テレビからは昼の旅番組がのんびり流れている。
+              </p>
+              <div class="chat-list">
+                <div class="chat-msg">
+                  <div class="chat-speaker">のぶよ</div>
+                  いやあ、若い二人に来てもらえて本当に助かるわ。毎年「今年こそ物置と戸棚を片付けよう」って思うんだけど、年々億劫になっちゃってねえ。
+                </div>
+                <div class="chat-msg">
+                  <div class="chat-speaker">ユウキ</div>
+                  いいっていいって、その代わり夕飯にいつもの煮物よろしくな！ ……それにしても、この家あんまり変わらないよな。俺らが小学生の頃と匂いまで一緒だ。
+                </div>
               </div>
-              <div class="chat-msg">
-                <div class="chat-speaker">ユウキ</div>
-                いいっていいって、その代わり夕飯にいつもの煮物よろしくな！ ……それにしても、この家あんまり変わらないよな。俺らが小学生の頃と匂いまで一緒だ。
-              </div>
-            </div>
-          `,
+            `;
+          },
           () => `
             <p class="narration">
               ひと通り窓拭きを終えてコタツで一息ついていると、のぶよが台所から黒豆の入ったお茶菓子を持ってきた。昔話に花が咲く。
@@ -1801,36 +1738,49 @@
         title: '跡地への買い出しと、角の文具店',
         type: 'normal',
         steps: [
-          () => `
-            <p class="narration">
-              記録によると、あかね台保育園は昭和62年（1987年）3月に閉園していた。そこまでは地方の小さな保育園なら珍しくない話だ。
-            </p>
-            <div class="chat-list">
-              <div class="chat-msg me">
-                <div class="chat-speaker">私</div>
-                でも引っかかるよね。閉園は3月なのに、のぶよだけ<strong>1986年の12月末で年度途中に依願退職</strong>してる。それに「久世静子」ちゃんも<strong>11月20日</strong>から登園記録が途絶えてる。
-              </div>
-              <div class="chat-msg">
-                <div class="chat-speaker">ユウキ</div>
-                のぶよ、まだ台所の奥で休んでるし、夕飯の買い出しついでにちょっと外歩こうぜ。あかね台2丁目って、ここから歩いて10分くらいだろ？ 跡地の隣に昔からやってる文具店があった気がするんだよな。
-              </div>
-            </div>
-            <p class="narration">
-              冬の早い夕暮れの中、かつて保育園があった町営駐車場の前を通り、すぐ隣の小さな文具店に入った。ノートやゴミ袋を買うついでに、店主のおばあさんに話を聞いてみることにした。
-            </p>
-            ${renderShopInterview()}
-            ${state.interviews.shop.ended ? `
+          () => {
+            const base = imgBase('stationery_shop');
+            return `
+              <p class="narration">
+                記録によると、あかね台保育園は昭和62年（1987年）3月に閉園していた。そこまでは地方の小さな保育園なら珍しくない話だ。
+              </p>
               <div class="chat-list">
+                <div class="chat-msg me">
+                  <div class="chat-speaker">私</div>
+                  でも引っかかるよね。閉園は3月なのに、のぶよだけ<strong>1986年の12月末で年度途中に依願退職</strong>してる。それに「久世静子」ちゃんも<strong>11月20日</strong>から登園記録が途絶えてる。
+                </div>
                 <div class="chat-msg">
-                  <div class="chat-speaker">ユウキ（店を出たあと）</div>
-                  ……おい、今の見たか？ 「久世静子」って言った瞬間、あのおばあさん完全に顔色変わったぞ。「この辺では口にしないことになってる」ってどういうことだよ……。とりあえず、のぶよの家に戻ろう。
+                  <div class="chat-speaker">ユウキ</div>
+                  のぶよ、まだ台所の奥で休んでるし、夕飯の買い出しついでにちょっと外歩こうぜ。あかね台2丁目って、ここから歩いて10分くらいだろ？ 跡地の隣に昔からやってる文具店があった気がするんだよな。
                 </div>
               </div>
-              <div class="story-footer-action">
-                <button type="button" class="btn-story-next" onclick="unlockAndMovePage('p04')">のぶよの家へ戻る（18:45） →</button>
-              </div>
-            ` : ''}
-          `
+              <p class="narration">
+                冬の早い夕暮れの中、かつて保育園があった町営駐車場の前を通り、すぐ隣の小さな文具店の前に着いた。少し肌寒い風が吹いている。
+              </p>
+              <figure class="photo-figure">
+                <img class="normal-img" src="${base}.jpg" data-ext-idx="0" onerror="tryNextExt(this, '${base}')" onclick="openLightbox(this.src)" alt="旧あかね台保育園跡地の駐車場と隣の古い文具店">
+                <figcaption class="photo-caption">
+                  <span>2026/12/20 16:12 赤根町あかね台2丁目（左：旧園舎跡地／右：文具店）</span>
+                  <span>夕暮れの薄明かりが店内に灯っている</span>
+                </figcaption>
+              </figure>
+              <p class="narration">
+                ノートやゴミ袋を買うついでに、店主のおばあさんに話を聞いてみることにした。
+              </p>
+              ${renderShopInterview()}
+              ${state.interviews.shop.ended ? `
+                <div class="chat-list">
+                  <div class="chat-msg">
+                    <div class="chat-speaker">ユウキ（店を出たあと）</div>
+                    ……おい、今の見たか？ 「久世静子」って言った瞬間、あのおばあさん完全に顔色変わったぞ。「この辺では口にしないことになってる」ってどういうことだよ……。とりあえず、のぶよの家に戻ろう。
+                  </div>
+                </div>
+                <div class="story-footer-action">
+                  <button type="button" class="btn-story-next" onclick="unlockAndMovePage('p04')">のぶよの家へ戻る（18:45） →</button>
+                </div>
+              ` : ''}
+            `;
+          }
         ]
       },
 
@@ -1913,25 +1863,41 @@
         title: '鏡に貼られたタオルと、同級生への電話',
         type: 'normal',
         steps: [
-          () => `
-            <p class="narration">
-              1986年11月25日の新聞記事。全国14都府県で200人以上の園児が鏡を見て錯乱した「幼児集団ヒステリー」。その最初の大規模発症現場が、あかね台保育園だった。
-            </p>
-            <p class="narration">
-              翌日の夜。自宅に戻っていた私のもとに、忘れ物を届けにのぶよの家へ寄ってくれたユウキから連絡が入った。
-            </p>
-            <div class="chat-list">
-              <div class="chat-msg">
-                <div class="chat-speaker">ユウキ（20:18）</div>
-                なあ、ちょっと気味が悪いことがあった。のぶよ本人は普通に元気だったんだけど、洗面所を借りたら<strong>鏡の上からバスタオルがガムテープでべったり貼られてた</strong>んだ。「夜になると鏡が眩しくてねぇ」って笑うだけで……。
+          () => {
+            const base = imgBase('towel_mirror');
+            return `
+              <p class="narration">
+                1986年11月25日の新聞記事。全国14都府県で200人以上の園児が鏡を見て錯乱した「幼児集団ヒステリー」。その最初の大規模発症現場が、あかね台保育園だった。
+              </p>
+              <p class="narration">
+                翌日の夜。自宅に戻っていた私のもとに、忘れ物を届けにのぶよの家へ寄ってくれたユウキから1枚の写真と連絡が届いた。
+              </p>
+              <div class="chat-list">
+                <div class="chat-msg">
+                  <div class="chat-speaker">ユウキ（20:18）</div>
+                  なあ、ちょっと気味が悪いことがあった。のぶよ本人は普通に元気だったんだけど、洗面所を借りたらこれだよ。
+                </div>
               </div>
-              <div class="chat-msg">
-                <div class="chat-speaker">ユウキ（20:22）</div>
-                それと、昔の地元の連絡網と知り合い伝手で、当時すみれ組だった<strong>長谷川麻衣</strong>さんの連絡先が分かった。日誌にも名前が出てたよな。ちょっと無理を承知で、電話して聞いてみないか？
+              <figure class="photo-figure">
+                <img class="normal-img" src="${base}.jpg" data-ext-idx="0" onerror="tryNextExt(this, '${base}')" onclick="openLightbox(this.src)" alt="鏡にバスタオルがガムテープで貼られたのぶよ宅の洗面所">
+                <figcaption class="photo-caption">
+                  <span>ユウキより受信: 2026/12/21 20:15 のぶよ宅・洗面所（クリックで拡大）</span>
+                  <span>※鏡の全面がバスタオルとガムテープで覆われている</span>
+                </figcaption>
+              </figure>
+              <div class="chat-list">
+                <div class="chat-msg">
+                  <div class="chat-speaker">ユウキ（20:20）</div>
+                  「どうしたの？」って聞いたら、「なんとなく夜になると鏡が眩しくてねぇ」って笑うだけで……。記憶は消えてるのに、無意識のうちに鏡を隠してるのか？
+                </div>
+                <div class="chat-msg">
+                  <div class="chat-speaker">ユウキ（20:22）</div>
+                  それと、昔の地元の連絡網と知り合い伝手で、当時すみれ組だった<strong>長谷川麻衣</strong>さんの連絡先が分かった。日誌にも名前が出てたよな。無理を承知で、電話して聞いてみないか？
+                </div>
               </div>
-            </div>
-            ${renderPhoneUI('mai', '長谷川 麻衣', '1986年当時、すみれ組に在籍していた元園児。のぶよの日誌には「トイレの鏡の前で泣き叫んだ」とある。')}
-          `
+              ${renderPhoneUI('mai', '長谷川 麻衣', '1986年当時、すみれ組に在籍していた元園児。のぶよの日誌には「トイレの鏡の前で泣き叫んだ」とある。')}
+            `;
+          }
         ]
       },
 
@@ -2099,52 +2065,62 @@
         title: '蓋は、ふたたび閉じられた',
         type: 'true',
         steps: [
-          () => `
-            <div class="true-end-box">
-              <h3>■ TRUE END：再封印完了</h3>
-              <p>
-                スライド原板の顔を真っ黒に塗りつぶし、『忘却誓約書』を実行した瞬間、画面が一瞬だけ白く明滅した。
-                直前まで耳の奥に響いていた不快な唸り音と、廊下の奥の小さな足音、背筋を凍らせる視線の圧迫感が、嘘のように完全な無音へと消え去った。
-              </p>
-              <p>
-                恐る恐る廊下の電気をつけ、洗面台の鏡を覗き込む。そこにはただ、蒼白な顔をした自分の姿だけが映っていた。鏡の隅にも、背後の暗がりにも、もう誰もいない。
-              </p>
-            </div>
-            <div class="chat-list">
-              <div class="chat-msg calm">
-                <div class="chat-speaker">ユウキ（19:44・のぶよ宅より）</div>
-                なあ、さっきの件なんだけど……おかしなことになった。<br>
-                押入れから物音が止まったから恐る恐る開けたら、のぶよばあちゃんが普通に座ってて、「あら、なんだか急に変な夢を見てたみたい。お茶淹れようかしら」っていつもの調子で笑ってるんだ。<br>
-                しかも、さっき俺が「鏡を割った」って送ったよな？ 洗面所見に行ったら、鏡なんて1枚も割れてないんだよ。俺の勘違いだったのか……？ まあ、ばあちゃん元気そうだからよかったけど。
+          () => {
+            const base = imgBase('mirror_clear');
+            return `
+              <div class="true-end-box">
+                <h3>■ TRUE END：再封印完了</h3>
+                <p>
+                  スライド原板の顔を真っ黒に塗りつぶし、『忘却誓約書』を実行した瞬間、画面が一瞬だけ白く明滅した。
+                  直前まで耳の奥に響いていた不快な唸り音と、廊下の奥の小さな足音、背筋を凍らせる視線の圧迫感が、嘘のように完全な無音へと消え去った。
+                </p>
+                <p>
+                  恐る恐る廊下の電気をつけ、洗面台の鏡を覗き込む。そこにはただ、明かりのついたいつもの洗面所が映っていた。鏡の隅にも、背後の暗がりにも、もう誰もいない。
+                </p>
               </div>
-              <div class="chat-msg">
-                <div class="chat-speaker">ユウキ（19:47・のぶよ宅より）</div>
-                ところでさ、さっきお前が共有してくれた調査フォルダ、開こうとしたら中身が全部真っ白になってたぞ。お前、結局ばあちゃんの家の何を調べてたんだっけ？
+              <figure class="photo-figure">
+                <img class="normal-img" src="${base}.jpg" data-ext-idx="0" onerror="tryNextExt(this, '${base}')" onclick="openLightbox(this.src)" alt="明かりがついたいつもの洗面所と誰も映っていない鏡">
+                <figcaption class="photo-caption">
+                  <span>2026/12/26 19:43 自宅廊下・洗面所（クリックで拡大）</span>
+                  <span>鏡の中にはもう何も映っていない</span>
+                </figcaption>
+              </figure>
+              <div class="chat-list">
+                <div class="chat-msg calm">
+                  <div class="chat-speaker">ユウキ（19:44・のぶよ宅より）</div>
+                  なあ、さっきの件なんだけど……おかしなことになった。<br>
+                  押入れから物音が止まったから恐る恐る開けたら、のぶよばあちゃんが普通に座ってて、「あら、なんだか急に変な夢を見てたみたい。お茶淹れようかしら」っていつもの調子で笑ってるんだ。<br>
+                  しかも、さっき俺が「鏡を割った」って送ったよな？ 洗面所見に行ったら、鏡なんて1枚も割れてないんだよ。俺の勘違いだったのか……？ まあ、ばあちゃん元気そうだからよかったけど。
+                </div>
+                <div class="chat-msg">
+                  <div class="chat-speaker">ユウキ（19:47・のぶよ宅より）</div>
+                  ところでさ、さっきお前が共有してくれた調査フォルダ、開こうとしたら中身が全部真っ白になってたぞ。お前、結局ばあちゃんの家の何を調べてたんだっけ？
+                </div>
               </div>
-            </div>
-            <div class="fade-memory">
-              <div style="font-family:var(--mono); font-size:0.74rem; color:var(--highlight); margin-bottom:8px;">
-                ■ 調査者・最後のメモ（2026年12月26日 19:52）
+              <div class="fade-memory">
+                <div style="font-family:var(--mono); font-size:0.74rem; color:var(--highlight); margin-bottom:8px;">
+                  ■ 調査者・最後のメモ（2026年12月26日 19:52）
+                </div>
+                ユウキからのメッセージを読んで、自分の机に広げたメモを見返した。<br>
+                たしかに私は、のぶよの家の戸棚から古い<span class="blank-word">保育園</span>のアルバムを見つけ、そこである女の子の顔が黒く塗りつぶされているのを不審に思って調べていたはずだ。<br><br>
+                ……あれ。<br>
+                その女の子の名前は、なんだったっけ。<br>
+                さっきまで何度も検索して、写真まで見たはずなのに――名前も、声も、どんな<span class="blank-word">顔</span>をしていたのかも、霧がかかったようにどうしても思い出せない。<br><br>
+                ただ、心の奥底で、なにか強い本能だけが静かにこう告げている。<br>
+                <strong>「それでいい。二度と思い出すな」</strong>と。
               </div>
-              ユウキからのメッセージを読んで、自分の机に広げたメモを見返した。<br>
-              たしかに私は、のぶよの家の戸棚から古い<span class="blank-word">保育園</span>のアルバムを見つけ、そこである女の子の顔が黒く塗りつぶされているのを不審に思って調べていたはずだ。<br><br>
-              ……あれ。<br>
-              その女の子の名前は、なんだったっけ。<br>
-              さっきまで何度も検索して、写真まで見たはずなのに――名前も、声も、どんな<span class="blank-word">顔</span>をしていたのかも、霧がかかったようにどうしても思い出せない。<br><br>
-              ただ、心の奥底で、なにか強い本能だけが静かにこう告げている。<br>
-              <strong>「それでいい。二度と思い出すな」</strong>と。
-            </div>
-            <div class="memo-card" style="margin-top:16px; border-left-color:#366953;">
-              <h3>調査完了・アーカイブ収集状況</h3>
-              <p>
-                <strong>到達結末：</strong> TRUE END（再封印完了）<br>
-                <strong>補足資料の収集：</strong> <span id="true-sub-count"></span> / 6 件
-              </p>
-              <p style="font-size:0.82rem; color:var(--text-dim);">
-                ※このまま「資料検索」で未回収の補足資料を探したり、最初のアルバム（12/20 14:35）の変化を確認したりできます。最初から遊び直す場合は「履歴リセット」を押してください。
-              </p>
-            </div>
-          `
+              <div class="memo-card" style="margin-top:16px; border-left-color:#366953;">
+                <h3>調査完了・アーカイブ収集状況</h3>
+                <p>
+                  <strong>到達結末：</strong> TRUE END（再封印完了）<br>
+                  <strong>補足資料の収集：</strong> <span id="true-sub-count"></span> / 6 件
+                </p>
+                <p style="font-size:0.82rem; color:var(--text-dim);">
+                  ※このまま「資料検索」で未回収の補足資料を探したり、最初のアルバム（12/20 14:35）の変化を確認したりできます。最初から遊び直す場合は「履歴リセット」を押してください。
+                </p>
+              </div>
+            `;
+          }
         ]
       }
     };
@@ -2527,7 +2503,7 @@
       }
     };
 
-    // ---- 検索インデックス（物語＆電話取材の進行に合わせて段階開放）----
+    // ---- 検索インデックス ----
     const SEARCH_INDEX = [
       {
         id: 'doc01',
@@ -2571,7 +2547,6 @@
         keywords: ['11月20日', '十一月二十日', 'カセット', 'テープ', '録音', '忘却誓約書', '誓約書', 'しずこちゃん'],
         desc: '1986/11/20 押入れのマイクロカセット音声書き起こし'
       },
-      // 補足資料
       {
         id: 'sub01',
         reqPage: 'p02',
@@ -2634,7 +2609,6 @@
         .toLowerCase();
     }
 
-    // ---- 段階的な雰囲気変化 ----
     function syncMoodTheme() {
       let mood = 0;
       if (state.trueEndReached) mood = 4;
@@ -2673,7 +2647,6 @@
       }
     }
 
-    // ---- スマホ用 上部タブ切替 ----
     function switchMobileTab(tab, userTriggered = false) {
       if (userTriggered) playSound('click');
       state.mobileTab = tab;
@@ -2720,7 +2693,6 @@
       if (window.innerWidth <= 960) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ---- 物語進行ペイン描画 ----
     function renderStory() {
       const bar = document.getElementById('chapter-bar');
       const scroll = document.getElementById('story-scroll');
@@ -2801,7 +2773,6 @@
       }
     }
 
-    // ---- 検索アーカイブペイン描画 ----
     function renderArchive() {
       cleanupPaintEffects();
       const shelf = document.getElementById('doc-shelf');
@@ -2865,7 +2836,6 @@
       updateHint();
     }
 
-    // ---- 折りたたみ任意ヒント ----
     function updateHint() {
       const hintBody = document.getElementById('hint-body');
       const p01Done = state.unlockedPages.includes('p02');
@@ -3196,7 +3166,6 @@
       }, 2400);
     }
 
-    // ---- 検索で資料を開く ----
     function openDocument(entry, feedbackEl) {
       const doc = DOCUMENTS[entry.id];
       const alreadyUnlocked = state.unlockedDocs.includes(entry.id);
@@ -3238,7 +3207,6 @@
       syncDroneAudio();
     }
 
-    // ---- 検索フォーム ----
     document.getElementById('search-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const inputEl = document.getElementById('search-input');
@@ -3327,7 +3295,6 @@
       feedback.textContent = `「${rawQuery}」に一致する資料は見つかりませんでした。`;
     });
 
-    // ---- 各種ボタン ----
     document.getElementById('sr-close').addEventListener('click', () => {
       document.getElementById('search-results-box').classList.remove('open');
     });
@@ -3407,7 +3374,6 @@
       else syncDroneAudio();
     });
 
-    // ---- 初期化 ----
     loadState();
     updateModeButton();
     syncMoodTheme();
