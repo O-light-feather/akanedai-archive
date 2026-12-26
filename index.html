@@ -31,6 +31,7 @@
       font-family: var(--sans);
       line-height: 1.75;
       min-height: 100vh;
+      overflow-x: hidden;
       transition: background-color 1.0s ease, color 1.0s ease;
     }
 
@@ -50,15 +51,101 @@
       background: #0b100e;
     }
 
+    /* ===== 段階的な画面揺れ・抵抗グリッチ ===== */
     .shake-subtle {
       animation: shakeSubtle 0.3s ease;
     }
     @keyframes shakeSubtle {
       0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-3px, 1px); }
-      50% { transform: translate(3px, -1px); }
-      75% { transform: translate(-2px, 1px); }
+      25% { transform: translate(-2px, 1px); }
+      50% { transform: translate(2px, -1px); }
+      75% { transform: translate(-1px, 1px); }
     }
+
+    body.shake-lv1 {
+      animation: pageShake1 0.22s infinite linear;
+    }
+    body.shake-lv2 {
+      animation: pageShake2 0.14s infinite linear;
+    }
+    body.shake-lv3 {
+      animation: pageShake3 0.085s infinite linear;
+    }
+    @keyframes pageShake1 {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-1.5px, 1px); }
+      50% { transform: translate(1.5px, -1px); }
+      75% { transform: translate(-1px, -0.5px); }
+    }
+    @keyframes pageShake2 {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-3.5px, 2px); }
+      40% { transform: translate(3.5px, -2px); }
+      60% { transform: translate(-3px, -2px); }
+      80% { transform: translate(2.5px, 2px); }
+    }
+    @keyframes pageShake3 {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-6px, 3px) rotate(-0.25deg); }
+      35% { transform: translate(6px, -4px) rotate(0.25deg); }
+      55% { transform: translate(-5px, -3px) rotate(-0.18deg); }
+      75% { transform: translate(5px, 4px) rotate(0.2deg); }
+    }
+
+    body.glitch-invert {
+      filter: invert(0.92) contrast(1.4) hue-rotate(180deg);
+    }
+    body.glitch-skew .workspace {
+      transform: skewX(-2.2deg) translateX(4px);
+      filter: drop-shadow(-3px 0 0 rgba(255, 40, 40, 0.55)) drop-shadow(3px 0 0 rgba(40, 220, 255, 0.45));
+    }
+
+    /* 画面端の焼き付き文字オーバーレイ */
+    .edge-phantom-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2500;
+      overflow: hidden;
+    }
+    .edge-word {
+      position: absolute;
+      font-family: var(--serif);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: rgba(235, 78, 78, 0.88);
+      text-shadow: 0 0 12px rgba(180, 20, 20, 0.9), -2px 0 rgba(0, 0, 0, 0.9);
+      user-select: none;
+      animation: phantomFlash 0.95s ease-out forwards;
+    }
+    .edge-word.mild-word {
+      color: rgba(220, 175, 165, 0.58);
+      text-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+      animation: phantomFlashMild 1.2s ease-out forwards;
+    }
+    @keyframes phantomFlash {
+      0% { opacity: 0; transform: scale(1.12); }
+      15% { opacity: 1; transform: scale(1); }
+      70% { opacity: 0.85; }
+      100% { opacity: 0; transform: scale(0.96); }
+    }
+    @keyframes phantomFlashMild {
+      0% { opacity: 0; }
+      25% { opacity: 0.65; }
+      100% { opacity: 0; }
+    }
+
+    /* 抵抗フラッシュ膜 */
+    .red-flash-veil {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, rgba(160, 18, 18, 0.08) 25%, rgba(120, 10, 10, 0.48) 100%);
+      pointer-events: none;
+      z-index: 2400;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .red-flash-veil.active { opacity: 1; }
 
     /* ===== 初回ビジュアルモード選択オーバーレイ ===== */
     .mode-overlay {
@@ -253,9 +340,7 @@
       color: #82cfa8;
       background: rgba(63, 125, 100, 0.16);
     }
-    .end-badge.visible {
-      display: inline-block;
-    }
+    .end-badge.visible { display: inline-block; }
     .btn-mini {
       background: var(--bg-card);
       border: 1px solid var(--border-light);
@@ -422,6 +507,7 @@
       grid-template-columns: 300px 1fr;
       gap: 20px;
       align-items: start;
+      transition: transform 0.06s linear;
     }
 
     /* Sidebar */
@@ -624,17 +710,18 @@
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(10, 4, 4, 0.85);
+      background: rgba(10, 4, 4, 0.88);
       border: 1px solid #7d2222;
       color: #f08a8a;
       font-family: var(--serif);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       letter-spacing: 0.14em;
       padding: 6px 16px;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.25s ease;
       white-space: nowrap;
+      z-index: 5;
     }
     .paint-whisper.show { opacity: 1; }
 
@@ -935,6 +1022,11 @@
       padding-bottom: 8px;
       margin-bottom: 12px;
       font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     /* Ending Boxes */
@@ -1081,35 +1173,35 @@
       .sidebar { position: static; }
       .file-list { max-height: 230px; }
       .viewer-body { padding: 14px; }
-      .mode-grid {
-        grid-template-columns: 1fr;
-      }
-      .mode-panel {
-        padding: 20px 16px;
-      }
+      .mode-grid { grid-template-columns: 1fr; }
+      .mode-panel { padding: 20px 16px; }
     }
   </style>
 </head>
 <body>
 
+  <!-- 抵抗演出用オーバーレイ -->
+  <div class="red-flash-veil" id="red-flash-veil"></div>
+  <div class="edge-phantom-layer" id="edge-phantom-layer"></div>
+
   <!-- 初回イラスト表現モード選択画面 -->
   <div class="mode-overlay" id="mode-overlay">
     <div class="mode-panel">
-      <div class="mode-kicker">ARCHIVE ACCESS // VISUAL SETTING</div>
+      <div class="mode-kicker">ARCHIVE ACCESS // VISUAL &amp; EFFECT SETTING</div>
       <h2 class="mode-title">資料画像の表示タイプを選択してください</h2>
       <p class="mode-desc">
-        本アーカイブには、少し不気味な写真・資料画像が含まれます。<br>
-        お好みに合わせて、元の「リアル版」または怖さを抑えた「緩めイラスト版」を選んで調査を開始してください。
+        本アーカイブには、不気味な写真・資料画像や、音・画面揺れなどのホラー演出が含まれます。<br>
+        お好みに合わせて「リアル版」または画像・演出ともに抑えた「怖さ控えめ版」を選んで開始してください。
       </p>
       <div class="mode-grid">
         <button type="button" class="mode-card scary-card" onclick="selectVisualMode('scary')">
           <div class="mode-thumb-wrap">
             <img src="album_blackout.jpg" data-ext-idx="0" onerror="tryNextExt(this, 'album_blackout')" alt="リアル版プレビュー">
           </div>
-          <span class="mode-badge scary">オリジナル / 怖さ強め</span>
+          <span class="mode-badge scary">オリジナル / 怖さ・演出フル</span>
           <div class="mode-card-title">リアル版（写真・実写風）</div>
           <div class="mode-card-text">
-            当時の写真や資料をそのまま再現した通常版です。モキュメンタリー特有の生々しい不気味さを味わいたい方におすすめです。
+            実写風の資料画像に加え、耳鳴り・画面揺れ・グリッチ・振動などのホラー演出をすべて標準強度で再生します。
           </div>
         </button>
 
@@ -1117,14 +1209,14 @@
           <div class="mode-thumb-wrap">
             <img src="album_blackout_mild.jpg" data-ext-idx="0" onerror="tryNextExt(this, 'album_blackout_mild')" alt="怖さ控えめ版プレビュー">
           </div>
-          <span class="mode-badge mild">ホラー苦手向け / 緩め</span>
+          <span class="mode-badge mild">ホラー苦手向け / 緩め・マイルド</span>
           <div class="mode-card-title">怖さ控えめ版（ゆるめイラスト）</div>
           <div class="mode-card-text">
-            リアル感を抜いた優しい手描きイラストに差し替えます。物語や謎解きは同じまま、怖さを抑えて安心して遊べます。
+            優しい手描きイラストに差し替え、高周波の耳鳴り・激しい揺れ・強いフラッシュや振動を自動でマイルドに抑えます。
           </div>
         </button>
       </div>
-      <div class="mode-note">※選んだあとも、画面右上のボタンからいつでも切り替えられます</div>
+      <div class="mode-note">※選んだあとも、画面右上のボタンからいつでも切り替えられます（音声ON推奨）</div>
     </div>
   </div>
 
@@ -1138,7 +1230,7 @@
     </div>
     <div class="sys-controls">
       <span class="end-badge" id="badge-true">TRUE END: RE-SEALED</span>
-      <button class="btn-mini" id="btn-mode" title="イラストの怖さを切り替えます">画像: リアル版</button>
+      <button class="btn-mini" id="btn-mode" title="イラストと演出の怖さを切り替えます">画像: リアル版</button>
       <button class="btn-mini" id="btn-sound">AUDIO: ON</button>
       <button class="btn-mini" id="btn-reset">履歴リセット</button>
     </div>
@@ -1220,110 +1312,6 @@
       document.getElementById('lightbox').classList.remove('open');
     }
 
-    // ---- Web Audio API（効果音＋油性マジック擦過音）----
-    let audioCtx = null;
-    let audioEnabled = true;
-    let lastMarkerSoundTime = 0;
-
-    function ensureAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
-    function playMarkerScratch() {
-      if (!audioEnabled) return;
-      const nowMs = Date.now();
-      if (nowMs - lastMarkerSoundTime < 65) return;
-      lastMarkerSoundTime = nowMs;
-
-      try {
-        ensureAudio();
-        const duration = 0.065;
-        const bufferSize = Math.floor(audioCtx.sampleRate * duration);
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * 0.6;
-        }
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 1400 + Math.random() * 600;
-        filter.Q.value = 2.8;
-
-        const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-        noise.start();
-      } catch (e) {}
-    }
-
-    function playSound(mode) {
-      if (!audioEnabled) return;
-      try {
-        ensureAudio();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (mode === 'click') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(480, now);
-          gain.gain.setValueAtTime(0.035, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-          osc.start(now); osc.stop(now + 0.05);
-        } else if (mode === 'hit') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(380, now);
-          osc.frequency.setValueAtTime(570, now + 0.07);
-          gain.gain.setValueAtTime(0.05, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.start(now); osc.stop(now + 0.22);
-        } else if (mode === 'miss') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(125, now);
-          gain.gain.setValueAtTime(0.035, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-          osc.start(now); osc.stop(now + 0.16);
-        } else if (mode === 'eerie') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(110, now);
-          osc.frequency.linearRampToValueAtTime(84, now + 0.55);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-          osc.start(now); osc.stop(now + 0.6);
-        } else if (mode === 'dread') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(72, now);
-          osc.frequency.linearRampToValueAtTime(46, now + 1.4);
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
-          osc.start(now); osc.stop(now + 1.5);
-        } else if (mode === 'seal') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(330, now);
-          osc.frequency.setValueAtTime(440, now + 0.14);
-          osc.frequency.setValueAtTime(554.37, now + 0.28);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-          osc.start(now); osc.stop(now + 0.85);
-        }
-      } catch (e) {}
-    }
-
-    document.getElementById('btn-sound').addEventListener('click', (e) => {
-      audioEnabled = !audioEnabled;
-      e.target.textContent = audioEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
-    });
-
     // ---- 状態管理 ----
     const STORAGE_KEY = 'nobuyo_album_archive_v4';
     let state = {
@@ -1362,19 +1350,522 @@
       return state.visualMode === 'mild';
     }
 
-    // モードに応じた画像ベース名を返す
     function imgBase(baseName) {
       return isMildMode() ? `${baseName}_mild` : baseName;
     }
 
+    // ---- スマホ振動ヘルパー（控えめ版では自動OFF）----
+    function triggerVibrate(pattern) {
+      if (isMildMode()) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch (e) {}
+    }
+
+    // =================================================================
+    // Web Audio API サウンドエンジン（環境音・心音・耳鳴り・カセット・通知）
+    // =================================================================
+    let audioCtx = null;
+    let audioEnabled = true;
+    let lastMarkerSoundTime = 0;
+
+    // 常時ドローン管理
+    let droneNodes = null;
+    let droneCurrentMild = null;
+
+    // 黒塗り中の心音＆放置タイマー管理
+    let heartbeatTimeout = null;
+    let idlePushbackTimer = null;
+    let currentPaintIntensity = 0; // 0..1
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    // 1. 不穏な環境音（低音ドローン＋蛍光灯ジジジ音）
+    function stopDrone(immediate = false) {
+      if (!droneNodes) return;
+      try {
+        const { master, sources } = droneNodes;
+        const now = audioCtx ? audioCtx.currentTime : 0;
+        if (audioCtx && !immediate) {
+          master.gain.cancelScheduledValues(now);
+          master.gain.setValueAtTime(master.gain.value, now);
+          master.gain.linearRampToValueAtTime(0.0001, now + 0.35);
+          setTimeout(() => {
+            sources.forEach(s => { try { s.stop(); } catch (e) {} });
+          }, 380);
+        } else {
+          sources.forEach(s => { try { s.stop(); } catch (e) {} });
+        }
+      } catch (e) {}
+      droneNodes = null;
+      droneCurrentMild = null;
+    }
+
+    function startDrone() {
+      if (!audioEnabled) return;
+      const mild = isMildMode();
+      if (droneNodes && droneCurrentMild === mild) return;
+      if (droneNodes) stopDrone(true);
+
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const master = audioCtx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(mild ? 0.022 : 0.055, now + 1.2);
+        master.connect(audioCtx.destination);
+
+        const sources = [];
+
+        // 低音ベース唸り
+        const osc1 = audioCtx.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(mild ? 58 : 52, now);
+        osc1.connect(master);
+        osc1.start(now);
+        sources.push(osc1);
+
+        if (!mild) {
+          // リアル版：うなりを作る2本目の低音
+          const osc2 = audioCtx.createOscillator();
+          const g2 = audioCtx.createGain();
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(53.4, now);
+          g2.gain.setValueAtTime(0.35, now);
+          osc2.connect(g2);
+          g2.connect(master);
+          osc2.start(now);
+          sources.push(osc2);
+
+          // リアル版：古い蛍光灯の極小ジジジ音
+          const buzz = audioCtx.createOscillator();
+          const buzzFilter = audioCtx.createBiquadFilter();
+          const buzzGain = audioCtx.createGain();
+          buzz.type = 'sawtooth';
+          buzz.frequency.setValueAtTime(120, now);
+          buzzFilter.type = 'bandpass';
+          buzzFilter.frequency.setValueAtTime(420, now);
+          buzzFilter.Q.setValueAtTime(3.2, now);
+          buzzGain.gain.setValueAtTime(0.11, now);
+          buzz.connect(buzzFilter);
+          buzzFilter.connect(buzzGain);
+          buzzGain.connect(master);
+          buzz.start(now);
+          sources.push(buzz);
+        }
+
+        droneNodes = { master, sources };
+        droneCurrentMild = mild;
+      } catch (e) {}
+    }
+
+    function syncDroneAudio() {
+      if (!audioEnabled || state.trueEndReached || !state.visualMode) {
+        stopDrone(state.trueEndReached);
+        return;
+      }
+      const shouldPlay =
+        isContaminated() ||
+        (state.activeId === 'file05' && !state.slideBlackedOut);
+
+      if (shouldPlay) {
+        startDrone();
+      } else {
+        stopDrone(false);
+      }
+    }
+
+    // 2. 高周波の耳鳴り（キーン音 ※控えめ版は自動OFFで柔らかい低音に置換）
+    function playTinnitus(duration = 1.6, intensity = 1.0) {
+      if (!audioEnabled) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (isMildMode()) {
+          // 控えめ版：高周波の耳鳴りは鳴らさず、極小の落ち着いた低めのトーンのみ
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.6);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.025, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.68);
+          return;
+        }
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(4450, now);
+        osc.frequency.linearRampToValueAtTime(4180, now + duration);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.032 * intensity, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      } catch (e) {}
+    }
+
+    // 3. 心音（ドクン…ドクン…）
+    function playHeartbeatPulse(level01) {
+      if (!audioEnabled) return;
+      try {
+        ensureAudio();
+        const mild = isMildMode();
+        const volBase = mild ? (0.045 + level01 * 0.035) : (0.09 + level01 * 0.13);
+        const now = audioCtx.currentTime;
+
+        const thump = (offset, freqStart, volMul) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freqStart, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(34, now + offset + 0.13);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.linearRampToValueAtTime(volBase * volMul, now + offset + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.17);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.19);
+        };
+
+        thump(0, 82, 1.0);
+        thump(0.16, 68, 0.72);
+      } catch (e) {}
+    }
+
+    function stopHeartbeatLoop() {
+      if (heartbeatTimeout) {
+        clearTimeout(heartbeatTimeout);
+        heartbeatTimeout = null;
+      }
+      currentPaintIntensity = 0;
+    }
+
+    function scheduleNextHeartbeat() {
+      if (heartbeatTimeout) clearTimeout(heartbeatTimeout);
+      if (state.activeId !== 'file05' || state.slideBlackedOut || !state.badEndReached || currentPaintIntensity <= 0) {
+        return;
+      }
+      playHeartbeatPulse(currentPaintIntensity);
+      const mild = isMildMode();
+      // リアル版: 900ms(66BPM) -> 415ms(145BPM) / 控えめ版: 950ms -> 560ms(107BPM)
+      const intervalMs = mild
+        ? Math.round(950 - currentPaintIntensity * 390)
+        : Math.round(900 - currentPaintIntensity * 485);
+
+      heartbeatTimeout = setTimeout(scheduleNextHeartbeat, intervalMs);
+    }
+
+    function updateHeartbeatIntensity(ratio) {
+      const wasOff = currentPaintIntensity <= 0;
+      currentPaintIntensity = Math.max(0, Math.min(1, ratio));
+      if (currentPaintIntensity <= 0) {
+        stopHeartbeatLoop();
+      } else if (wasOff) {
+        scheduleNextHeartbeat();
+      }
+    }
+
+    // 4. カセットテープ再生音（ガチャッ＋ザーッ）
+    function playCassetteStart() {
+      if (!audioEnabled) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const mild = isMildMode();
+
+        // ガチャッ（ボタン押下の機械音）
+        const clickBufLen = Math.floor(audioCtx.sampleRate * 0.09);
+        const clickBuf = audioCtx.createBuffer(1, clickBufLen, audioCtx.sampleRate);
+        const cd = clickBuf.getChannelData(0);
+        for (let i = 0; i < clickBufLen; i++) {
+          const env = i < clickBufLen * 0.35 ? 1 : (i > clickBufLen * 0.55 && i < clickBufLen * 0.8 ? 0.75 : 0.1);
+          cd[i] = (Math.random() * 2 - 1) * env;
+        }
+        const clickSrc = audioCtx.createBufferSource();
+        clickSrc.buffer = clickBuf;
+        const clickFilter = audioCtx.createBiquadFilter();
+        clickFilter.type = 'bandpass';
+        clickFilter.frequency.setValueAtTime(950, now);
+        const clickGain = audioCtx.createGain();
+        clickGain.gain.setValueAtTime(mild ? 0.11 : 0.18, now);
+        clickSrc.connect(clickFilter);
+        clickFilter.connect(clickGain);
+        clickGain.connect(audioCtx.destination);
+        clickSrc.start(now);
+
+        // ザーッ（テープのヒスノイズ 2.2秒）
+        const hissDur = 2.2;
+        const hissBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * hissDur), audioCtx.sampleRate);
+        const hd = hissBuf.getChannelData(0);
+        for (let i = 0; i < hd.length; i++) {
+          hd[i] = (Math.random() * 2 - 1) * 0.5;
+        }
+        const hissSrc = audioCtx.createBufferSource();
+        hissSrc.buffer = hissBuf;
+        const hissFilter = audioCtx.createBiquadFilter();
+        hissFilter.type = 'bandpass';
+        hissFilter.frequency.setValueAtTime(2200, now + 0.1);
+        hissFilter.Q.setValueAtTime(0.9, now + 0.1);
+        const hissGain = audioCtx.createGain();
+        hissGain.gain.setValueAtTime(0.0001, now + 0.1);
+        hissGain.gain.linearRampToValueAtTime(mild ? 0.022 : 0.048, now + 0.35);
+        hissGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1 + hissDur);
+        hissSrc.connect(hissFilter);
+        hissFilter.connect(hissGain);
+        hissGain.connect(audioCtx.destination);
+        hissSrc.start(now + 0.1);
+      } catch (e) {}
+    }
+
+    // 5. スマホ着信・メッセージ通知音
+    function playNotification(kind = 'urgent') {
+      if (!audioEnabled) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const mild = isMildMode();
+        const vol = mild ? 0.045 : 0.075;
+
+        const ping = (offset, f1, f2) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f1, now + offset);
+          osc.frequency.setValueAtTime(f2, now + offset + 0.08);
+          gain.gain.setValueAtTime(vol, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.3);
+        };
+
+        if (kind === 'urgent') {
+          ping(0.0, 880, 1174.66);
+          ping(0.42, 880, 1174.66);
+          triggerVibrate([90, 80, 90]);
+        } else {
+          ping(0.0, 659.25, 880);
+        }
+      } catch (e) {}
+    }
+
+    // 6. 油性マジック擦過音
+    function playMarkerScratch() {
+      if (!audioEnabled) return;
+      const nowMs = Date.now();
+      if (nowMs - lastMarkerSoundTime < 65) return;
+      lastMarkerSoundTime = nowMs;
+
+      try {
+        ensureAudio();
+        const duration = 0.065;
+        const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.6;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1400 + Math.random() * 600;
+        filter.Q.value = 2.8;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    // 7. 基本SE
+    function playSound(mode) {
+      if (!audioEnabled) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (mode === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(480, now);
+          gain.gain.setValueAtTime(0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now); osc.stop(now + 0.05);
+        } else if (mode === 'hit') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.setValueAtTime(570, now + 0.07);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else if (mode === 'miss') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(125, now);
+          gain.gain.setValueAtTime(0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now); osc.stop(now + 0.16);
+        } else if (mode === 'eerie') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.linearRampToValueAtTime(84, now + 0.55);
+          gain.gain.setValueAtTime(isMildMode() ? 0.045 : 0.085, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.start(now); osc.stop(now + 0.6);
+        } else if (mode === 'dread') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(72, now);
+          osc.frequency.linearRampToValueAtTime(46, now + 1.4);
+          gain.gain.setValueAtTime(isMildMode() ? 0.045 : 0.095, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+          osc.start(now); osc.stop(now + 1.5);
+        } else if (mode === 'seal') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(330, now);
+          osc.frequency.setValueAtTime(440, now + 0.14);
+          osc.frequency.setValueAtTime(554.37, now + 0.28);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+          osc.start(now); osc.stop(now + 0.85);
+        }
+      } catch (e) {}
+    }
+
+    // =================================================================
+    // 画面揺れ・グリッチ・焼き付き文字エフェクト管理
+    // =================================================================
+    function setPageShakeLevel(level) {
+      document.body.classList.remove('shake-lv1', 'shake-lv2', 'shake-lv3');
+      if (isMildMode()) return; // 控えめ版では画面全体の揺れは発動させない
+      if (level === 1) document.body.classList.add('shake-lv1');
+      if (level === 2) document.body.classList.add('shake-lv2');
+      if (level >= 3) document.body.classList.add('shake-lv3');
+    }
+
+    function spawnEdgePhantomWord(customText = null) {
+      const layer = document.getElementById('edge-phantom-layer');
+      if (!layer) return;
+      const words = ['やめて', 'みてるよ', 'にげないで', 'けさないで', 'わすれないで', 'かおをみて'];
+      const text = customText || words[Math.floor(Math.random() * words.length)];
+      const el = document.createElement('div');
+      const mild = isMildMode();
+      el.className = 'edge-word' + (mild ? ' mild-word' : '');
+      el.textContent = text;
+
+      // 画面の四辺付近にランダム配置
+      const side = Math.floor(Math.random() * 4);
+      if (side === 0) {
+        el.style.top = (6 + Math.random() * 14) + '%';
+        el.style.left = (8 + Math.random() * 72) + '%';
+      } else if (side === 1) {
+        el.style.bottom = (6 + Math.random() * 16) + '%';
+        el.style.left = (8 + Math.random() * 72) + '%';
+      } else if (side === 2) {
+        el.style.top = (20 + Math.random() * 60) + '%';
+        el.style.left = (2 + Math.random() * 10) + '%';
+      } else {
+        el.style.top = (20 + Math.random() * 60) + '%';
+        el.style.right = (2 + Math.random() * 10) + '%';
+      }
+      el.style.fontSize = (mild ? (0.95 + Math.random() * 0.35) : (1.15 + Math.random() * 0.75)) + 'rem';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), mild ? 1250 : 1000);
+    }
+
+    function triggerResistanceGlitch(strong = false) {
+      const mild = isMildMode();
+      const fig = document.getElementById('slide-figure');
+
+      // 控えめ版：色反転・強いフラッシュ・振動は抑え、淡い文字と枠の軽い微振動のみ
+      if (mild) {
+        spawnEdgePhantomWord();
+        if (fig) {
+          fig.classList.remove('shake-subtle');
+          void fig.offsetWidth;
+          fig.classList.add('shake-subtle');
+        }
+        return;
+      }
+
+      // リアル版：横ズレノイズ・一瞬の色反転・赤フラッシュ・バイブ・画面端焼き付き
+      spawnEdgePhantomWord();
+      if (strong) {
+        spawnEdgePhantomWord('やめて');
+      }
+
+      document.body.classList.add('glitch-skew');
+      setTimeout(() => document.body.classList.remove('glitch-skew'), strong ? 220 : 120);
+
+      if (strong || Math.random() < 0.45) {
+        document.body.classList.add('glitch-invert');
+        setTimeout(() => document.body.classList.remove('glitch-invert'), strong ? 140 : 80);
+      }
+
+      const veil = document.getElementById('red-flash-veil');
+      if (veil && strong) {
+        veil.classList.add('active');
+        setTimeout(() => veil.classList.remove('active'), 240);
+      }
+
+      triggerVibrate(strong ? [110, 45, 160] : [55]);
+    }
+
+    function cleanupPaintEffects() {
+      setPageShakeLevel(0);
+      stopHeartbeatLoop();
+      if (idlePushbackTimer) {
+        clearTimeout(idlePushbackTimer);
+        idlePushbackTimer = null;
+      }
+      document.body.classList.remove('glitch-invert', 'glitch-skew');
+      const veil = document.getElementById('red-flash-veil');
+      if (veil) veil.classList.remove('active');
+    }
+
+    // ---- モード切替＆音声ON/OFF ----
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      audioEnabled = !audioEnabled;
+      e.target.textContent = audioEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+      if (!audioEnabled) {
+        stopDrone(true);
+        stopHeartbeatLoop();
+      } else {
+        playSound('click');
+        syncDroneAudio();
+      }
+    });
+
     function selectVisualMode(mode) {
-      playSound('click');
       state.visualMode = mode;
       saveState();
+      playSound('click');
       document.getElementById('mode-overlay').classList.remove('open');
       updateModeButton();
       renderSidebar();
       renderViewer();
+      syncDroneAudio();
     }
 
     function updateModeButton() {
@@ -1394,12 +1885,14 @@
       state.visualMode = isMildMode() ? 'scary' : 'mild';
       saveState();
       updateModeButton();
+      cleanupPaintEffects();
       renderViewer();
+      syncDroneAudio();
       const fb = document.getElementById('search-feedback');
       fb.className = 'search-feedback';
       fb.textContent = isMildMode()
-        ? 'VISUAL MODE: 怖さ控えめ版（ゆるめイラスト）に切り替えました。'
-        : 'VISUAL MODE: リアル版（オリジナル）に切り替えました。';
+        ? 'VISUAL MODE: 怖さ控えめ版（ゆるめイラスト・マイルド演出）に切り替えました。'
+        : 'VISUAL MODE: リアル版（オリジナル・標準ホラー演出）に切り替えました。';
     });
 
     // ---- 資料データベース ----
@@ -1767,7 +2260,8 @@
           return `
           <div class="tape-box">
             <div class="tape-header">
-              ▶ PLAYBACK: MICRO-CASSETTE [UNLABELED] // 録音日時推定：1986年11月20日 22:40頃 // 音声：高柳信代（当時24歳）
+              <span>▶ PLAYBACK: MICRO-CASSETTE [UNLABELED] // 1986/11/20 22:40頃 // 音声：高柳信代</span>
+              <button class="btn-action secondary" type="button" onclick="playCassetteStart()">▶ テープ再生音をもう一度鳴らす</button>
             </div>
             （激しいノイズと、荒い呼吸音。紙をマジックで強く擦るような音が断続的に聞こえる）<br><br>
             「……これを録ったら、私はぜんぶ忘れる。佐伯先生との誓約書どおり、名前も、顔も、あかね台にいたことも、全部頭から消す。……でも、もし誰かが何十年か後にあのアルバムを見つけてしまったときのために、これだけは残しておく。<br><br>
@@ -1837,7 +2331,7 @@
             <h3>■ TRUE END：再封印完了 — 蓋は、ふたたび閉じられた</h3>
             <p>
               スライド原板の顔を真っ黒に塗りつぶし、『忘却誓約書』を実行した瞬間、スマートフォンの画面が一瞬だけ白く明滅した。
-              直前まで廊下の奥から聞こえていた、畳を擦るような小さな足音と、背筋を凍らせる視線の圧迫感が、嘘のようにすっと消え去った。
+              直前まで耳の奥に響いていた不快な唸り音と、廊下の奥の小さな足音、背筋を凍らせる視線の圧迫感が、嘘のように完全な無音へと消え去った。
             </p>
             <p>
               恐る恐る廊下の電気をつけ、洗面台の鏡を覗き込む。そこにはただ、蒼白な顔をした自分の姿だけが映っていた。鏡の隅にも、背後の暗がりにも、もう誰もいない。
@@ -2124,7 +2618,9 @@
         .toLowerCase();
     }
 
-    // ---- Canvas 黒塗りギミック初期化（FILE-05・リアル版/控えめ版 座標対応）----
+    // =================================================================
+    // Canvas 黒塗りギミック（画面揺れ・グリッチ・心音・押し戻し抵抗）
+    // =================================================================
     function initPaintCanvas() {
       const canvas = document.getElementById('blackout-canvas');
       if (!canvas) return;
@@ -2141,7 +2637,6 @@
         return;
       }
 
-      // モードごとの顔領域（緩めイラストはデフォルメで顔がやや大きめ・上寄り）
       const mild = isMildMode();
       const GRID_COLS = 6;
       const GRID_ROWS = 6;
@@ -2149,6 +2644,8 @@
       const TARGET_X1 = canvas.width * (mild ? 0.545 : 0.535);
       const TARGET_Y0 = canvas.height * (mild ? 0.285 : 0.340);
       const TARGET_Y1 = canvas.height * (mild ? 0.425 : 0.455);
+      const TARGET_CX = (TARGET_X0 + TARGET_X1) / 2;
+      const TARGET_CY = (TARGET_Y0 + TARGET_Y1) / 2;
       const BRUSH_RADIUS = mild ? 22 : 18;
 
       const coveredCells = new Set();
@@ -2159,7 +2656,10 @@
       let lastX = 0;
       let lastY = 0;
       let whispered30 = false;
-      let whispered60 = false;
+      let pushedBack55 = false;
+      let idlePushedBack = false;
+      let whispered75 = false;
+      let lastGlitchMs = 0;
 
       const whisperEl = document.getElementById('paint-whisper');
       const pctEl = document.getElementById('seal-pct');
@@ -2169,7 +2669,44 @@
       const statusTextEl = document.getElementById('paint-status-text');
       const figureEl = document.getElementById('slide-figure');
 
-      function showWhisper(text) {
+      function currentPct() {
+        const ratio = Math.min(1, coveredCells.size / (totalCells * REQUIRED_RATIO));
+        return Math.round(ratio * 100);
+      }
+
+      function refreshMeterUI(customStatus = null) {
+        const pct = currentPct();
+        if (pct > 0) {
+          if (paintBarEl) paintBarEl.classList.add('active-paint');
+          if (barWrapEl) barWrapEl.classList.add('show');
+          if (pctEl) {
+            pctEl.style.display = 'inline';
+            pctEl.style.color = '#e88080';
+            pctEl.textContent = `遮断率: ${pct}%`;
+          }
+          if (statusTextEl) {
+            statusTextEl.style.color = '#e88080';
+            statusTextEl.textContent = customStatus || '被験体Kの顔面領域を遮断中…';
+          }
+          if (barEl) barEl.style.width = `${pct}%`;
+        }
+
+        // 心音と揺れレベルを遮断率に連動させる
+        const ratio = pct / 100;
+        updateHeartbeatIntensity(ratio);
+
+        if (pct >= 72) {
+          setPageShakeLevel(3);
+        } else if (pct >= 40) {
+          setPageShakeLevel(2);
+        } else if (pct >= 15) {
+          setPageShakeLevel(1);
+        } else {
+          setPageShakeLevel(0);
+        }
+      }
+
+      function showWhisper(text, strong = false) {
         if (!whisperEl) return;
         whisperEl.textContent = text;
         whisperEl.classList.add('show');
@@ -2179,9 +2716,80 @@
           figureEl.classList.add('shake-subtle');
         }
         playSound('eerie');
+        triggerResistanceGlitch(strong);
         setTimeout(() => {
           if (whisperEl) whisperEl.classList.remove('show');
-        }, 1600);
+        }, 1750);
+      }
+
+      // インクがじわっと薄れて顔が浮き上がる「押し戻し抵抗」
+      function performInkPushback(reasonText) {
+        if (state.slideBlackedOut) return;
+        const fadeSteps = mild ? 4 : 7;
+        const fadeAlpha = mild ? 0.14 : 0.22;
+        const eraseRadius = mild ? 68 : 78;
+        let step = 0;
+
+        playTinnitus(1.5, 1.1);
+        showWhisper(reasonText, true);
+
+        const fadeInterval = setInterval(() => {
+          if (state.slideBlackedOut || state.activeId !== 'file05') {
+            clearInterval(fadeInterval);
+            return;
+          }
+          ctx.save();
+          ctx.globalCompositeOperation = 'destination-out';
+          const grad = ctx.createRadialGradient(
+            TARGET_CX, TARGET_CY, 8,
+            TARGET_CX, TARGET_CY, eraseRadius
+          );
+          grad.addColorStop(0, `rgba(0, 0, 0, ${fadeAlpha})`);
+          grad.addColorStop(0.65, `rgba(0, 0, 0, ${fadeAlpha * 0.55})`);
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(TARGET_CX, TARGET_CY, eraseRadius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          step++;
+          if (step >= fadeSteps) {
+            clearInterval(fadeInterval);
+          }
+        }, 65);
+
+        // 判定セルの一部を解除（中央付近＝目・口のあたりが浮き戻る）
+        const cellsToRemove = [];
+        coveredCells.forEach(key => {
+          const [r, c] = key.split('_').map(Number);
+          if (r >= 1 && r <= 4 && c >= 1 && c <= 4) {
+            cellsToRemove.push(key);
+          }
+        });
+        const removeCount = mild
+          ? Math.floor(cellsToRemove.length * 0.45)
+          : Math.floor(cellsToRemove.length * 0.72);
+        for (let i = 0; i < removeCount; i++) {
+          coveredCells.delete(cellsToRemove[i]);
+        }
+
+        refreshMeterUI('警告：黒インクが押し戻されています――上から強く塗り潰してください！');
+      }
+
+      function scheduleIdlePushback() {
+        if (idlePushbackTimer) clearTimeout(idlePushbackTimer);
+        // 控えめ版では放置押し戻しは無し（55%時の1回のみ）
+        if (mild || idlePushedBack || state.slideBlackedOut) return;
+        const pct = currentPct();
+        if (pct >= 28 && pct < 92) {
+          idlePushbackTimer = setTimeout(() => {
+            if (!painting && !state.slideBlackedOut && state.activeId === 'file05' && !idlePushedBack) {
+              idlePushedBack = true;
+              performInkPushback('にげないで まだみえてるよ');
+            }
+          }, 3500);
+        }
       }
 
       function getCoords(e) {
@@ -2212,14 +2820,14 @@
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
-        ctx.strokeStyle = 'rgba(8, 8, 10, 0.92)';
+        ctx.strokeStyle = 'rgba(8, 8, 10, 0.94)';
         ctx.lineWidth = BRUSH_RADIUS * 2;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
         ctx.lineWidth = BRUSH_RADIUS * 1.4;
         ctx.beginPath();
         ctx.moveTo(x1 + (Math.random() - 0.5) * 4, y1 + (Math.random() - 0.5) * 4);
@@ -2234,34 +2842,33 @@
           markCoverage(px, py, BRUSH_RADIUS * 0.72);
         }
 
-        const ratio = Math.min(1, coveredCells.size / (totalCells * REQUIRED_RATIO));
-        const pct = Math.round(ratio * 100);
+        const pct = currentPct();
+        refreshMeterUI();
 
-        if (pct > 0) {
-          if (paintBarEl) paintBarEl.classList.add('active-paint');
-          if (barWrapEl) barWrapEl.classList.add('show');
-          if (pctEl) {
-            pctEl.style.display = 'inline';
-            pctEl.style.color = '#e88080';
-            pctEl.textContent = `遮断率: ${pct}%`;
-          }
-          if (statusTextEl) {
-            statusTextEl.style.color = '#e88080';
-            statusTextEl.textContent = '被験体Kの顔面領域を遮断中…';
-          }
-          if (barEl) barEl.style.width = `${pct}%`;
+        // ランダムな小グリッチ（40%以上の塗り中）
+        const nowMs = Date.now();
+        if (pct >= 40 && nowMs - lastGlitchMs > (mild ? 2200 : 1150) && Math.random() < 0.22) {
+          lastGlitchMs = nowMs;
+          triggerResistanceGlitch(false);
         }
 
-        if (pct >= 35 && !whispered30) {
+        // マイルストーン抵抗イベント
+        if (pct >= 30 && !whispered30) {
           whispered30 = true;
-          showWhisper('やめて けさないで');
-        } else if (pct >= 70 && !whispered60) {
-          whispered60 = true;
-          showWhisper('まだ みえてるよ');
+          showWhisper('なにをしてるの', false);
+        } else if (pct >= 55 && !pushedBack55) {
+          pushedBack55 = true;
+          performInkPushback('やめて けさないで');
+          return;
+        } else if (pct >= 78 && pushedBack55 && !whispered75) {
+          whispered75 = true;
+          playTinnitus(1.2, 0.9);
+          showWhisper('まだ みえてるよ', true);
         }
 
-        if (ratio >= 1 && !state.slideBlackedOut) {
+        if (pct >= 100 && !state.slideBlackedOut) {
           painting = false;
+          cleanupPaintEffects();
           state.slideBlackedOut = true;
           try {
             state.slidePaintDataUrl = canvas.toDataURL('image/png');
@@ -2272,12 +2879,17 @@
           document.getElementById('search-feedback').textContent = '物理遮断を確認：スライド原板上の顔面データが黒塗りされました。';
           renderSidebar();
           renderViewer();
+          syncDroneAudio();
         }
       }
 
       canvas.addEventListener('pointerdown', (e) => {
         if (state.slideBlackedOut) return;
         e.preventDefault();
+        if (idlePushbackTimer) {
+          clearTimeout(idlePushbackTimer);
+          idlePushbackTimer = null;
+        }
         canvas.setPointerCapture(e.pointerId);
         painting = true;
         const p = getCoords(e);
@@ -2297,7 +2909,11 @@
         lastY = p.y;
       });
 
-      const stopPaint = () => { painting = false; };
+      const stopPaint = () => {
+        if (!painting) return;
+        painting = false;
+        scheduleIdlePushback();
+      };
       canvas.addEventListener('pointerup', stopPaint);
       canvas.addEventListener('pointercancel', stopPaint);
 
@@ -2305,10 +2921,13 @@
       if (clearBtn) {
         clearBtn.addEventListener('click', () => {
           playSound('click');
+          cleanupPaintEffects();
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           coveredCells.clear();
           whispered30 = false;
-          whispered60 = false;
+          pushedBack55 = false;
+          idlePushedBack = false;
+          whispered75 = false;
           if (paintBarEl) paintBarEl.classList.remove('active-paint');
           if (barWrapEl) barWrapEl.classList.remove('show');
           if (pctEl) {
@@ -2344,8 +2963,11 @@
       });
     }
 
-    // ---- TRUE END 発動演出 ----
+    // ---- TRUE END 発動演出（環境音をピタッと止めて無音の対比を作る）----
     function executeTrueEnding() {
+      cleanupPaintEffects();
+      stopDrone(true); // 不穏な唸り音を即座に断ち切る
+
       const overlay = document.getElementById('flash-overlay');
       const l1 = document.getElementById('flash-line-1');
       const l2 = document.getElementById('flash-line-2');
@@ -2372,6 +2994,10 @@
         document.getElementById('search-feedback').textContent = '再封印プロトコルが完了しました。';
         renderSidebar('end_true');
         renderViewer();
+        syncDroneAudio();
+
+        // 静寂のあとに落ち着いた着信通知音を1回だけ鳴らす
+        setTimeout(() => playNotification('calm'), 650);
       }, 2400);
     }
 
@@ -2426,6 +3052,10 @@
           saveState();
           renderSidebar();
           renderViewer();
+          syncDroneAudio();
+          if (id === 'file06') {
+            playCassetteStart();
+          }
         });
         list.appendChild(li);
       });
@@ -2465,6 +3095,7 @@
 
     // ---- ビューア描画 ----
     function renderViewer() {
+      cleanupPaintEffects();
       const doc = DOCUMENTS[state.activeId] || DOCUMENTS['file00'];
       const viewer = document.getElementById('viewer');
       viewer.innerHTML = `
@@ -2505,14 +3136,23 @@
 
       if (entry.isBadEnding && !alreadyUnlocked) {
         playSound('dread');
+        playCassetteStart();
+        triggerVibrate([120, 60, 180]);
+        setTimeout(() => playNotification('urgent'), 1600);
         feedbackEl.className = 'search-feedback eerie';
         feedbackEl.textContent = `CRITICAL: 最終記録 [${DOCUMENTS[entry.id].code}] が復元されました。記憶汚染の警告が出ています。`;
+      } else if (entry.id === 'file05' && !alreadyUnlocked) {
+        playSound('hit');
+        playTinnitus(1.8, 0.9);
+        feedbackEl.className = 'search-feedback eerie';
+        feedbackEl.textContent = `WARNING: 未回収スライド原板 [${DOCUMENTS[entry.id].code}] のキャッシュを展開しました。`;
       } else if (!alreadyUnlocked) {
         playSound('hit');
         feedbackEl.className = 'search-feedback hit';
         feedbackEl.textContent = `新規資料を取得しました: [${DOCUMENTS[entry.id].code}] ${DOCUMENTS[entry.id].title}`;
       } else {
         playSound('click');
+        if (entry.id === 'file06') playCassetteStart();
         feedbackEl.className = 'search-feedback hit';
         feedbackEl.textContent = `取得済みの資料 [${DOCUMENTS[entry.id].code}] を表示しました。`;
       }
@@ -2520,6 +3160,7 @@
       document.getElementById('search-results-box').classList.remove('open');
       renderSidebar(alreadyUnlocked ? null : entry.id);
       renderViewer();
+      syncDroneAudio();
     }
 
     // ---- 検索フォーム ----
@@ -2604,6 +3245,7 @@
       );
       if (eerie) {
         playSound('eerie');
+        triggerVibrate([60]);
         feedback.className = 'search-feedback eerie';
         feedback.textContent = eerie.msg;
         return;
@@ -2628,6 +3270,8 @@
 
     document.getElementById('btn-reset').addEventListener('click', () => {
       if (!confirm('すべての調査履歴・黒塗り状態・表示設定を初期化しますか？')) return;
+      cleanupPaintEffects();
+      stopDrone(true);
       localStorage.removeItem(STORAGE_KEY);
       state = {
         visualMode: null,
@@ -2645,6 +3289,16 @@
       renderSidebar();
       renderViewer();
       document.getElementById('mode-overlay').classList.add('open');
+    });
+
+    // ページ非表示時は環境音を止めてバッテリー・再生漏れを防止
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopDrone(true);
+        stopHeartbeatLoop();
+      } else {
+        syncDroneAudio();
+      }
     });
 
     // 初期化
