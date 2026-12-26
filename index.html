@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>個人調査アーカイブ：1986 あかね台保育園事案</title>
+  <style>
+    :root {
+      --bg-page: #0b0c0e;
+      --bg-panel: #121418;
+      --bg-card: #181b21;
+      --bg-paper: #efece4;
+      --border: #262b33;
+      --border-light: #39414e;
+      --text-main: #d6dae2;
+      --text-dim: #838c9b;
+      --text-paper: #1c1c1c;
+      --accent: #8c2626;
+      --accent-bright: #c93b3b;
+      --highlight: #c4a46a;
+      --mono: 'Consolas', 'Courier New', 'BIZ UDGothic', monospace;
+      --sans: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+      --serif: 'Yu Mincho', 'Hiragino Mincho ProN', 'MS PMincho', serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--sans);
+      line-height: 1.75;
+      min-height: 100vh;
+      transition: background-color 1.0s ease, color 1.0s ease;
+    }
+
+    /* BAD END 侵食状態 */
+    body.contaminated {
+      background-color: #070405;
+    }
+    body.contaminated .sys-header {
+      border-bottom-color: #5e1818;
+      background: #0e0506;
+    }
+
+    /* TRUE END 再封印完了状態 */
+    body.sealed {
+      background-color: #101317;
+    }
+    body.sealed .sys-header {
+      border-bottom-color: #2f4f42;
+      background: #0b100e;
+    }
+
+    .shake-subtle {
+      animation: shakeSubtle 0.3s ease;
+    }
+    @keyframes shakeSubtle {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-3px, 1px); }
+      50% { transform: translate(3px, -1px); }
+      75% { transform: translate(-2px, 1px); }
+    }
+
+    /* Header */
+    .sys-header {
+      background: #08090b;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .sys-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sys-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4e8a67;
+      box-shadow: 0 0 8px rgba(78, 138, 103, 0.7);
+    }
+    .sys-dot.alert {
+      background: #d93636;
+      box-shadow: 0 0 12px rgba(217, 54, 54, 0.95);
+      animation: pulse 1.2s infinite;
+    }
+    .sys-dot.sealed-dot {
+      background: #6ea891;
+      box-shadow: 0 0 8px rgba(110, 168, 145, 0.7);
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .sys-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #e8ebf0;
+    }
+    .sys-sub {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+    .sys-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .end-badge {
+      display: none;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid #3f7d64;
+      color: #82cfa8;
+      background: rgba(63, 125, 100, 0.16);
+    }
+    .end-badge.visible {
+      display: inline-block;
+    }
+    .btn-mini {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-dim);
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: var(--mono);
+      transition: all 0.15s;
+    }
+    .btn-mini:hover {
+      color: #fff;
+      border-color: var(--highlight);
+    }
+
+    /* Search Band */
+    .search-band {
+      background: #0f1115;
+      border-bottom: 1px solid var(--border);
+      padding: 15px 20px;
+    }
+    .search-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+    .search-label {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .progress-pill {
+      background: #1a1e26;
+      border: 1px solid var(--border-light);
+      padding: 2px 10px;
+      border-radius: 12px;
+      color: var(--highlight);
+      font-size: 0.72rem;
+    }
+    .progress-pill.sub-pill { color: #82a7cc; }
+    .search-form {
+      display: flex;
+      gap: 8px;
+    }
+    .search-input {
+      flex: 1;
+      background: #07080a;
+      border: 1px solid var(--border-light);
+      color: #fff;
+      padding: 11px 14px;
+      font-size: 0.96rem;
+      border-radius: 3px;
+      outline: none;
+      font-family: var(--sans);
+    }
+    .search-input:focus {
+      border-color: var(--highlight);
+      box-shadow: 0 0 0 2px rgba(196, 164, 106, 0.15);
+    }
+    .search-btn {
+      background: #212731;
+      border: 1px solid var(--border-light);
+      color: #f0f2f5;
+      padding: 0 22px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      transition: all 0.15s;
+    }
+    .search-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+    }
+    .search-feedback {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-family: var(--mono);
+      min-height: 20px;
+      color: var(--text-dim);
+    }
+    .search-feedback.hit { color: #7ac998; }
+    .search-feedback.miss { color: #d97878; }
+    .search-feedback.warn { color: #e0b366; }
+    .search-feedback.eerie { color: #e86b6b; font-weight: 700; }
+
+    /* Multi-hit Search Results */
+    .search-results-box {
+      display: none;
+      margin-top: 10px;
+      background: #0b0d10;
+      border: 1px solid var(--border-light);
+      border-radius: 3px;
+      padding: 10px 12px;
+    }
+    .search-results-box.open { display: block; }
+    .sr-header {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--highlight);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .sr-close {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+    }
+    .sr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sr-item {
+      background: #14181f;
+      border: 1px solid #29303b;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+    .sr-item:hover { border-color: var(--highlight); }
+    .sr-item-title { font-size: 0.86rem; font-weight: 700; color: #e8ebf0; }
+    .sr-item-meta { font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); }
+    .sr-badge-new {
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 2px;
+    }
+
+    /* Workspace */
+    .workspace {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      position: sticky;
+      top: 72px;
+    }
+    .sidebar-head {
+      background: #0d0f13;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+    }
+    .file-list {
+      list-style: none;
+      max-height: 58vh;
+      overflow-y: auto;
+    }
+    .file-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid #1e222a;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .file-item:hover { background: #1a1f27; }
+    .file-item.active {
+      background: #212630;
+      border-left: 3px solid var(--highlight);
+    }
+    .file-item.new-flash {
+      animation: newHighlight 1.6s ease;
+    }
+    @keyframes newHighlight {
+      0% { background: rgba(196, 164, 106, 0.35); }
+      100% { background: #212630; }
+    }
+    .file-code {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      color: var(--highlight);
+      display: flex;
+      justify-content: space-between;
+    }
+    .tag-sub { color: #7ca4cc; }
+    .tag-danger { color: #e35d5d; font-weight: 700; }
+    .tag-true { color: #7ed4a6; font-weight: 700; }
+    .file-name {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #e4e7ec;
+      margin-top: 2px;
+    }
+    .file-meta {
+      font-size: 0.71rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Hint Accordion */
+    .hint-box {
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      background: #0e1015;
+    }
+    .hint-toggle {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+    }
+    .hint-toggle:hover { color: var(--highlight); }
+    .hint-body {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: #b7bec9;
+      line-height: 1.65;
+      padding: 9px 10px;
+      background: #151920;
+      border-left: 2px solid var(--border-light);
+    }
+    .hint-body.open { display: block; }
+
+    /* Document Viewer */
+    .viewer {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      min-height: 620px;
+      overflow: hidden;
+      animation: fadeDoc 0.3s ease;
+    }
+    @keyframes fadeDoc {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .viewer-topbar {
+      background: #0d0f13;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .viewer-id {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--highlight);
+    }
+    .viewer-source {
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--text-dim);
+    }
+    .viewer-body {
+      padding: 22px;
+    }
+
+    /* Evidence Photo */
+    .photo-figure {
+      margin: 0 0 20px 0;
+      background: #060708;
+      border: 1px solid var(--border-light);
+      padding: 10px;
+      border-radius: 3px;
+      position: relative;
+    }
+    .photo-figure img.normal-img {
+      width: 100%;
+      display: block;
+      border-radius: 2px;
+      cursor: zoom-in;
+      max-height: 460px;
+      object-fit: contain;
+      background: #000;
+    }
+    .photo-figure.eerie-filter img {
+      filter: contrast(1.12) saturate(0.75);
+    }
+    .photo-caption {
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ===== 黒塗りインタラクティブ・キャンバス（FILE-05用・控えめ仕様）===== */
+    .paint-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+      border-radius: 2px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .paint-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .paint-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .paint-stage canvas.can-paint {
+      cursor: crosshair;
+    }
+    .paint-whisper {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 4, 4, 0.85);
+      border: 1px solid #7d2222;
+      color: #f08a8a;
+      font-family: var(--serif);
+      font-size: 0.9rem;
+      letter-spacing: 0.14em;
+      padding: 6px 16px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+    }
+    .paint-whisper.show { opacity: 1; }
+
+    .quiet-paint-bar {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #0e1014;
+      border: 1px solid #2b313c;
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+    .quiet-paint-bar.active-paint {
+      border-color: #6b2424;
+      background: #140b0c;
+    }
+    .quiet-paint-bar.done {
+      border-color: #366953;
+      background: #0e1714;
+      color: #82cfa8;
+    }
+    .quiet-paint-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .seal-meter-wrap {
+      display: none;
+      width: 100%;
+      height: 6px;
+      background: #090a0c;
+      border: 1px solid #353b47;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .seal-meter-wrap.show { display: block; }
+    .seal-meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #8c2626, #d94a4a);
+      transition: width 0.15s ease;
+    }
+    .quiet-paint-bar.done .seal-meter-bar {
+      background: linear-gradient(90deg, #35755a, #6fd1a2);
+    }
+
+    .seal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-action {
+      background: #8c2626;
+      color: #fff;
+      border: 1px solid #c94646;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-action:hover { background: #a82e2e; }
+    .btn-action.secondary {
+      background: #1c2028;
+      border-color: var(--border-light);
+      color: var(--text-dim);
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-family: var(--mono);
+    }
+    .btn-action.secondary:hover {
+      border-color: var(--highlight);
+      color: #fff;
+    }
+    .btn-action.success-btn {
+      background: #2c664e;
+      border-color: #54a884;
+    }
+    .btn-action.success-btn:hover { background: #377d60; }
+    .btn-action:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* 忘却誓約書パネル */
+    .pledge-box {
+      margin-top: 18px;
+      background: #14181e;
+      border: 1px solid #4d6b5e;
+      border-radius: 4px;
+      padding: 20px;
+      font-family: var(--serif);
+    }
+    .pledge-box h3 {
+      font-size: 1.05rem;
+      color: #dcebe3;
+      border-bottom: 1px solid #334a40;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      letter-spacing: 0.08em;
+    }
+    .pledge-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      color: #cfd6de;
+      cursor: pointer;
+    }
+    .pledge-check input {
+      margin-top: 4px;
+      transform: scale(1.15);
+      accent-color: #54a884;
+    }
+
+    /* Document Styles */
+    .memo-card {
+      background: #161920;
+      border: 1px solid var(--border-light);
+      border-left: 3px solid var(--highlight);
+      padding: 18px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+    }
+    .memo-card h3 {
+      font-size: 1rem;
+      color: #f0f2f5;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #2b313d;
+      padding-bottom: 6px;
+    }
+    .memo-card p { margin-bottom: 10px; }
+    .memo-card p:last-child { margin-bottom: 0; }
+
+    .paper-clip {
+      background: var(--bg-paper);
+      color: var(--text-paper);
+      font-family: var(--serif);
+      padding: 24px;
+      border: 1px solid #c7bfb0;
+      box-shadow: inset 0 0 40px rgba(110, 95, 70, 0.14);
+      margin-bottom: 20px;
+    }
+    .paper-head {
+      border-bottom: 3px double #2b2b2b;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.79rem;
+    }
+    .paper-headline {
+      font-size: 1.32rem;
+      font-weight: 900;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+    .paper-text {
+      font-size: 0.93rem;
+      line-height: 1.9;
+      text-align: justify;
+    }
+
+    .report-sheet {
+      background: #14171c;
+      border: 1px solid #414a59;
+      padding: 22px;
+      margin-bottom: 18px;
+      font-family: var(--serif);
+    }
+    .report-stamp {
+      display: inline-block;
+      border: 2px solid #b83b3b;
+      color: #d65454;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      letter-spacing: 0.12em;
+      margin-bottom: 12px;
+    }
+    .report-title {
+      font-size: 1.12rem;
+      color: #ece9e0;
+      border-bottom: 1px solid #3c4554;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      margin: 14px 0;
+    }
+    .report-table th, .report-table td {
+      border: 1px solid #2d3440;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .report-table th {
+      background: #1c212b;
+      color: var(--highlight);
+      white-space: nowrap;
+    }
+
+    .diary-sheet {
+      background: #17181b;
+      border: 1px dashed #4a5260;
+      padding: 20px;
+      font-family: var(--serif);
+      color: #dedad0;
+      line-height: 1.95;
+      font-size: 0.93rem;
+      margin-bottom: 18px;
+    }
+    .diary-entry {
+      padding: 12px 0;
+      border-bottom: 1px solid #282d36;
+    }
+    .diary-entry:last-child { border-bottom: none; }
+    .diary-date {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--highlight);
+      margin-bottom: 4px;
+    }
+    .scrawl {
+      color: #e07272;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .sns-feed {
+      background: #0b0d11;
+      border: 1px solid #2a303b;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .sns-head {
+      padding: 12px 16px;
+      background: #12151c;
+      border-bottom: 1px solid #252b35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sns-post {
+      padding: 14px 16px;
+      border-bottom: 1px solid #1d222b;
+    }
+    .sns-post:last-child { border-bottom: none; }
+    .sns-post.urgent {
+      background: rgba(140, 38, 38, 0.16);
+      border-left: 3px solid #c93b3b;
+    }
+    .sns-post.calm {
+      background: rgba(53, 117, 90, 0.14);
+      border-left: 3px solid #54a884;
+    }
+    .sns-meta {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: #7c8696;
+      margin-bottom: 5px;
+    }
+    .sns-text {
+      font-size: 0.9rem;
+      line-height: 1.75;
+    }
+
+    .tape-box {
+      background: #0d0e11;
+      border: 1px solid #3c3434;
+      padding: 18px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      line-height: 1.85;
+      color: #d7d2cc;
+      margin-bottom: 18px;
+    }
+    .tape-header {
+      color: #d97c7c;
+      border-bottom: 1px dashed #4a3535;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+    }
+
+    /* Ending Boxes */
+    .dread-box {
+      border: 1px solid #8c2626;
+      background: linear-gradient(180deg, rgba(95, 20, 20, 0.28) 0%, rgba(12, 10, 12, 0.96) 100%);
+      padding: 22px;
+      border-radius: 4px;
+      margin-top: 18px;
+    }
+    .dread-box h3 {
+      color: #e86b6b;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    .dread-box p {
+      font-size: 0.9rem;
+      margin-bottom: 11px;
+      color: #dfd6d6;
+      line-height: 1.85;
+    }
+    .dread-box p.subtle-clue {
+      color: #c7b6b6;
+      font-family: var(--serif);
+      border-top: 1px solid rgba(140, 38, 38, 0.35);
+      padding-top: 14px;
+      margin-top: 14px;
+      margin-bottom: 0;
+    }
+
+    .true-end-box {
+      border: 1px solid #447a63;
+      background: linear-gradient(180deg, rgba(44, 92, 72, 0.22) 0%, rgba(15, 18, 22, 0.96) 100%);
+      padding: 22px;
+      border-radius: 4px;
+      margin-bottom: 18px;
+    }
+    .true-end-box h3 {
+      color: #82cfa8;
+      font-family: var(--mono);
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    .true-end-box p {
+      font-size: 0.92rem;
+      color: #dce4e0;
+      margin-bottom: 12px;
+      line-height: 1.85;
+    }
+    .fade-memory {
+      background: #0d1014;
+      border: 1px dashed #3d4854;
+      padding: 18px;
+      font-family: var(--serif);
+      color: #c5ccd4;
+      line-height: 2.0;
+      font-size: 0.94rem;
+      margin-top: 16px;
+    }
+    .blank-word {
+      display: inline-block;
+      min-width: 68px;
+      border-bottom: 1px solid #6b7685;
+      color: #555f6e;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      margin: 0 3px;
+    }
+
+    .corrupt-append {
+      margin-top: 18px;
+      padding: 14px;
+      background: #140808;
+      border: 1px solid #6e1e1e;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: #e67e7e;
+      line-height: 1.8;
+    }
+    .sealed-append {
+      margin-top: 18px;
+      padding: 14px;
+      background: #0e1613;
+      border: 1px solid #356651;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: #93cfaf;
+      line-height: 1.8;
+    }
+
+    /* Fullscreen Transition Overlay */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+      font-family: var(--mono);
+      color: #82cfa8;
+      text-align: center;
+      padding: 20px;
+    }
+    .flash-overlay.active {
+      display: flex;
+      animation: fadeOverlay 0.35s ease;
+    }
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 90vh;
+      border: 1px solid #444;
+    }
+
+    @media (max-width: 840px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+      .sidebar { position: static; }
+      .file-list { max-height: 230px; }
+      .viewer-body { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="sys-header">
+    <div class="sys-brand">
+      <div class="sys-dot" id="sys-dot"></div>
+      <div>
+        <div class="sys-title" id="sys-title">個人調査アーカイブ：1986 あかね台保育園事案</div>
+        <div class="sys-sub" id="sys-sub">LOCAL INDEX: AKANEDAI-86 // STATUS: ACTIVE</div>
+      </div>
+    </div>
+    <div class="sys-controls">
+      <span class="end-badge" id="badge-true">TRUE END: RE-SEALED</span>
+      <button class="btn-mini" id="btn-sound">AUDIO: ON</button>
+      <button class="btn-mini" id="btn-reset">履歴リセット</button>
+    </div>
+  </header>
+
+  <section class="search-band">
+    <div class="search-inner">
+      <div class="search-label">
+        <span>資料内の人名・施設名・日付・違和感のあった語句を検索してください</span>
+        <div class="pills">
+          <span class="progress-pill" id="main-pill">主要記録: 1 / 7</span>
+          <span class="progress-pill sub-pill" id="sub-pill">補足記録: 0 / 6</span>
+        </div>
+      </div>
+      <form class="search-form" id="search-form">
+        <input type="text" class="search-input" id="search-input" placeholder="検索語を入力（例：園児名、保育園名、日付、事件名など）" autocomplete="off">
+        <button type="submit" class="search-btn">検索</button>
+      </form>
+      <div class="search-feedback" id="search-feedback">READY: 初期資料 [FILE-00]（のぶよ宅で発見された卒園アルバム）を表示中。</div>
+
+      <div class="search-results-box" id="search-results-box">
+        <div class="sr-header">
+          <span id="sr-count">検索結果</span>
+          <button class="sr-close" id="sr-close">[× 閉じる]</button>
+        </div>
+        <div class="sr-list" id="sr-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span>COLLECTED RECORDS</span>
+        <span id="file-count">1件</span>
+      </div>
+      <ul class="file-list" id="file-list"></ul>
+
+      <div class="hint-box">
+        <button class="hint-toggle" id="hint-toggle">
+          <span>[?] 調査メモ（次の手がかり）</span>
+          <span id="hint-arrow">▼</span>
+        </button>
+        <div class="hint-body" id="hint-body"></div>
+      </div>
+    </aside>
+
+    <article class="viewer" id="viewer"></article>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="拡大画像">
+  </div>
+
+  <div class="flash-overlay" id="flash-overlay">
+    <div id="flash-line-1" style="font-size:0.9rem; letter-spacing:0.12em;">EXECUTING MEMORY SEAL PROTOCOL...</div>
+    <div id="flash-line-2" style="font-size:0.78rem; color:#8a96a3;">対象データ破棄中 / 認知遮断プロセス適用中</div>
+  </div>
+
+  <script>
+    // ---- 拡張子自動フォールバック ----
+    function tryNextExt(img, baseName) {
+      const exts = ['.jpg', '.png', '.webp', '.jpeg'];
+      const currentIdx = parseInt(img.dataset.extIdx || '0', 10);
+      if (currentIdx + 1 < exts.length) {
+        img.dataset.extIdx = String(currentIdx + 1);
+        img.src = baseName + exts[currentIdx + 1];
+      } else {
+        img.onerror = null;
+        img.alt = `[画像未配置: ${baseName}.jpg または .png を同じフォルダに置いてください]`;
+      }
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    // ---- Web Audio API（効果音＋油性マジック擦過音）----
+    let audioCtx = null;
+    let audioEnabled = true;
+    let lastMarkerSoundTime = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playMarkerScratch() {
+      if (!audioEnabled) return;
+      const nowMs = Date.now();
+      if (nowMs - lastMarkerSoundTime < 65) return;
+      lastMarkerSoundTime = nowMs;
+
+      try {
+        ensureAudio();
+        const duration = 0.065;
+        const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.6;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1400 + Math.random() * 600;
+        filter.Q.value = 2.8;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    function playSound(mode) {
+      if (!audioEnabled) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (mode === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(480, now);
+          gain.gain.setValueAtTime(0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now); osc.stop(now + 0.05);
+        } else if (mode === 'hit') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.setValueAtTime(570, now + 0.07);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else if (mode === 'miss') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(125, now);
+          gain.gain.setValueAtTime(0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now); osc.stop(now + 0.16);
+        } else if (mode === 'eerie') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.linearRampToValueAtTime(84, now + 0.55);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.start(now); osc.stop(now + 0.6);
+        } else if (mode === 'dread') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(72, now);
+          osc.frequency.linearRampToValueAtTime(46, now + 1.4);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+          osc.start(now); osc.stop(now + 1.5);
+        } else if (mode === 'seal') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(330, now);
+          osc.frequency.setValueAtTime(440, now + 0.14);
+          osc.frequency.setValueAtTime(554.37, now + 0.28);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+          osc.start(now); osc.stop(now + 0.85);
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      audioEnabled = !audioEnabled;
+      e.target.textContent = audioEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+    });
+
+    // ---- 状態管理 ----
+    const STORAGE_KEY = 'nobuyo_album_archive_v3';
+    let state = {
+      unlocked: ['file00'],
+      activeId: 'file00',
+      badEndReached: false,
+      slideBlackedOut: false,
+      slidePaintDataUrl: null,
+      trueEndReached: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.unlocked) && parsed.unlocked.includes('file00')) {
+            state = { ...state, ...parsed };
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function isContaminated() {
+      return state.badEndReached && !state.trueEndReached;
+    }
+
+    // ---- 資料データベース ----
+    const DOCUMENTS = {
+      'file00': {
+        code: 'FILE-00',
+        type: 'main',
+        title: 'のぶよ宅で発見された卒園アルバム（1986年）',
+        meta: '2026/12/20 調査開始記録',
+        source: 'LOCAL-PHOTO: IMG_1986_ALBUM // 撮影：調査者',
+        render: () => {
+          const contam = isContaminated();
+          const sealed = state.trueEndReached;
+          return `
+          <figure class="photo-figure ${contam ? 'eerie-filter' : ''}">
+            <img class="normal-img" src="album_blackout.jpg" data-ext-idx="0" onerror="tryNextExt(this, 'album_blackout')" onclick="openLightbox(this.src)" alt="1986年あかね台保育園アルバム">
+            <figcaption class="photo-caption">
+              <span>${contam ? '警告: 画像データに不整合を検知（黒塗り領域の透過率異常）' : (sealed ? '添付写真: 昭和61年 あかね台保育園 集合写真（黒塗り処置・安定）' : '添付写真: 昭和61年（1986年）あかね台保育園・すみれ組 集合写真（クリックで拡大）')}</span>
+              <span>保管場所: 高柳信代（のぶよ）宅・居間の戸棚</span>
+            </figcaption>
+          </figure>
+
+          <div class="memo-card">
+            <h3>調査導入メモ：異様な黒塗りのアルバム</h3>
+            <p>
+              親戚の<strong>のぶよ（高柳 信代・64歳）</strong>の家の片付けを手伝っていた際、40年ほど前に彼女が保育士として勤めていた<strong>「あかね台保育園」</strong>のアルバム（昭和61年度・すみれ組）を見つけた。
+            </p>
+            <p>
+              ページをめくって凍りついた。写っている園児のうち、<strong>たった1人の女の子の顔だけが、すべての写真で黒い油性マジックで執拗に塗りつぶされていた</strong>のだ。表面の印画紙が毛羽立って破れかけるほど、明らかに後から何度も強く塗りつぶされた痕跡だった。
+            </p>
+            <p>
+              巻末の名簿と照合したところ、その子の名前は<strong>「${sealed ? '██ ██' : '久世 静子（くぜ しずこ）'}」</strong>だった。
+            </p>
+            <p>
+              居間にいたのぶよに「この子、誰？」と聞いた瞬間、異変が起きた。のぶよは最初「さあ……そんな子、いたかしらね」とあっさり答えたのに、数秒後、アルバムの黒塗りを見た途端に<strong>血の気が引くほど顔色が悪くなり、震えながら台所へ逃げてしまった</strong>。何かを具体的に思い出した様子ではない。脳より先に身体が、本能的にそれを拒絶しているような異常な怯え方だった。
+            </p>
+          </div>
+
+          ${contam ? `
+            <div class="corrupt-append">
+              [2026/12/26 19:29 自動上書きログ]<br>
+              おかしい。さっきまで確かに前列の右端は真っ黒に塗りつぶされていたはずなのに、スマホで見返したら黒インクの下から「目」の輪郭が透けて見えている。<br>
+              のぶよは押入れの中から出てこない。ただ震えながら、小さな声で繰り返している。<br>
+              「見たなら、黒く塗りつぶして。あんた自身の手で、早く……」
+            </div>
+          ` : ''}
+
+          ${sealed ? `
+            <div class="sealed-append">
+              [2026/12/26 19:41 再封印ログ]<br>
+              アルバムの黒塗りは再び完全に不透明な黒に戻った。不気味な圧迫感も消えている。<br>
+              ……ただ、さっきまで自分が必死に調べていたはずの女の子の名前が、どうしても喉元から出てこない。
+            </div>
+          ` : ''}
+        `;
+        }
+      },
+
+      'file01': {
+        code: 'FILE-01',
+        type: 'main',
+        title: 'あかね台保育園 廃園記録 ＆ 1986年 幼児集団ヒステリー記事',
+        meta: '1986年11月〜1987年3月 新聞・公報縮刷',
+        source: 'ARCHIVE: AKANE-MUNICIPAL-1987 / NATION-NEWS-19861125',
+        render: () => `
+          <div class="paper-clip">
+            <div class="paper-head">
+              <span>中央毎日新聞（朝刊・社会面）</span>
+              <span>昭和61年（1986年）11月25日</span>
+            </div>
+            <div class="paper-headline">全国の保育園・幼稚園で異変<br>幼児の「集団ヒステリー」200人超に<br>鏡を見て錯乱、「顔を取られる」と叫ぶ</div>
+            <div class="paper-text">
+               今月二十日ごろから、関東・中部・九州など十四都府県の保育施設で、主に五〜六歳の園児たちが突然激しいパニックを起こす「幼児集団ヒステリー」が相次いでいることが分かった。厚生省のまとめでは発症者はすでに二百人を超えている。<br><br>
+               症状は極めて特異で、園児たちは昼寝後や帰宅後に鏡や他人の顔を見るなり「顔が違う」「黒い目がこっちを見ている」と泣き叫び、自分の頬や瞼を爪で引っ掻くなどの自傷行為を見せるという。調査にあたっている小児精神科医の<strong>佐伯 耕作（さえき こうさく）</strong>医師は「特定の映像刺激や模倣による心因性反応の可能性が高い」とコメントしているが、地域的に全く離れた施設で同時多発した原因は不明のままとなっている。<br><br>
+               なお、最初に大規模な発症が確認されたのは、赤根町の<strong>「あかね台保育園」</strong>（園長・田村義雄氏）とみられており、同園は現在無期限の休園措置をとっている。
+            </div>
+          </div>
+
+          <div class="memo-card">
+            <h3>赤根町 公報抜粋（昭和62年3月号）および名簿照合</h3>
+            <p>
+              <strong>■ 施設閉鎖のお知らせ：</strong><br>
+              町立認可「あかね台保育園」は、諸般の事情および園児数の急減により、昭和62年（1987年）3月31日をもって<strong>閉園（廃園）</strong>となりました。
+            </p>
+            <p>
+              <strong>■ すみれ組 担任・在籍情報（1986年度）：</strong><br>
+              ・担任保育士：<strong>高柳 信代（のぶよ）</strong>（1986年12月末日付で依願退職）<br>
+              ・在籍園児（抜粋）：久世 静子（1986年4月転入・11月20日以降登園記録なし）、<strong>森田 健太</strong>、<strong>長谷川 麻衣</strong> ほか計12名。
+            </p>
+          </div>
+        `
+      },
+
+      'file02': {
+        code: 'FILE-02',
+        type: 'main',
+        title: '押入れから見つかった「個人保育観察日誌」＆ 園児のクレヨン画',
+        meta: '1986年5月〜11月 高柳信代（のぶよ）私物',
+        source: 'PHYSICAL-EVIDENCE: CLOSET-BOX-02（のぶよ宅・和室押入れ）',
+        render: () => `
+          <figure class="photo-figure">
+            <img class="normal-img" src="diary_crayon.jpg" data-ext-idx="0" onerror="tryNextExt(this, 'diary_crayon')" onclick="openLightbox(this.src)" alt="のぶよの保育日誌と不気味なクレヨン画">
+            <figcaption class="photo-caption">
+              <span>押入れの菓子缶の底から発見された大学ノートと画用紙（クリックで拡大）</span>
+              <span>※画用紙の裏に「すみれぐみ もりた けんた」「しずこちゃん」と鉛筆書き</span>
+            </figcaption>
+          </figure>
+
+          <div class="diary-sheet">
+            <div style="color:var(--highlight); font-family:var(--mono); font-size:0.78rem; margin-bottom:10px;">
+              ■ 大学ノート『昭和61年 すみれ組 観察メモ（高柳）』文字起こし
+            </div>
+
+            <div class="diary-entry">
+              <div class="diary-date">昭和61年 5月12日</div>
+              4月に転園してきた久世静子ちゃん。とてもおとなしく、給食も静かに食べる。ただ、お絵かきの時間に他の子の顔をじっと覗き込む癖がある。少し距離が近すぎて、森田くんが泣いてしまった。
+            </div>
+
+            <div class="diary-entry">
+              <div class="diary-date">昭和61年 9月3日</div>
+              最近、静子ちゃんを見ていると理由のわからない吐き気がする。目が合い続けると、<strong>まぶたの位置と口角の上がり方が人間の筋肉の動きじゃないように見える</strong>のだ。口を閉じているのに、笑うとき奥歯まで見えているような錯覚がする。
+            </div>
+
+            <div class="diary-entry">
+              <div class="diary-date">昭和61年 10月28日</div>
+              お昼寝のあと、長谷川麻衣ちゃんが急にトイレの鏡の前で泣き叫び、自分のほっぺたを爪で血が出るまで引っ掻いた。「静子ちゃんが顔の中に入ってくる」と言っている。他の子たちも、クレヨンで静子ちゃんの顔を描くとき、みんな顔を真っ黒に塗りつぶすようになった。
+            </div>
+
+            <div class="diary-entry">
+              <div class="diary-date">昭和61年 11月19日（筆跡が極端に乱れている）</div>
+              今日、<strong>おゆうぎ室</strong>で全国保育連盟の広報写真撮影があった。カメラマンがフラッシュを焚いた瞬間、みんな一斉に耳と目を塞いで床に突っ伏した。静子ちゃんだけが真ん中に立って、カメラをまっすぐ見て笑っていた。あの顔を見てしまった。目が頭の裏側に焼き付いて離れない。
+            </div>
+
+            <div class="diary-entry">
+              <div class="diary-date">日付なし（最後のページ・赤ペンで何度も重ね書き）</div>
+              <span class="scrawl">
+                わすれろ わすれろ わすれろ あの子の顔を思い出したら終わりだ<br>
+                写真を全部ぬりつぶせ おゆうぎ室のことは誰にも言うな<br>
+                11月20日にあったことは テープに録って押入れの底に封じた 二度と再生するな
+              </span>
+            </div>
+          </div>
+        `
+      },
+
+      'file03': {
+        code: 'FILE-03',
+        type: 'main',
+        title: '元・すみれ組園児のSNS投稿 ＆ 聞き取り記録（2024〜2026）',
+        meta: '証言者：森田健太 / 長谷川麻衣（当時5歳）',
+        source: 'SNS-DM & ARCHIVE-LOG // REF: 1986-11-19-PLAYROOM',
+        render: () => `
+          <div class="sns-feed">
+            <div class="sns-head">
+              <div><strong>SNS投稿キャッシュ（2024年8月・現在はアカウント削除済）</strong></div>
+              <div style="font-family:var(--mono); font-size:0.74rem; color:var(--text-dim);">@kenta_m_1980（森田 健太）</div>
+            </div>
+            <div class="sns-post">
+              <div class="sns-meta">2024/08/14 02:31</div>
+              <div class="sns-text">
+                俺が5歳のとき通ってた保育園（あかね台ってとこ）、ある日を境に急に潰れたんだよな。<strong>1986年11月19日</strong>だったと思う。おゆうぎ室に外部のカメラマンが来て、全国保育連盟の広報誌<strong>『すくすく』</strong>と<strong>研修スライド</strong>の写真を撮るって日だった。
+              </div>
+            </div>
+            <div class="sns-post">
+              <div class="sns-meta">2024/08/14 02:35</div>
+              <div class="sns-text">
+                その日、同じクラスの「しずこちゃん」って子が、撮影直前に俺たちの机の間をゆっくり歩いて、一人ひとりの顔を10センチくらいの距離まで近づけて覗き込んだんだ。口が耳の方まで裂けそうなくらい横に広がってて、目が全く瞬きしてなかった。俺も他の子も怖すぎて机に突っ伏して目を塞いだ。
+              </div>
+            </div>
+            <div class="sns-post">
+              <div class="sns-meta">2024/08/14 02:40</div>
+              <div class="sns-text">
+                数日後にニュースで「全国の保育園で子供が発狂してる」って流れたんだ。親が震えながら「あかね台で撮ったスライドが全国に配られたせいだ」って電話で話してたのを覚えてる。
+              </div>
+            </div>
+          </div>
+
+          <div class="memo-card">
+            <h3>元園児・長谷川麻衣さん（45歳）へのメッセージ照会記録（2026/12/23）</h3>
+            <p style="background:#0e1014; padding:12px; border-left:2px solid #8c2626; font-size:0.88rem;">
+              「ごめんなさい、あかね台保育園の話と、その女の子の名前は二度と送らないでください。当時、東京から来た<strong>佐伯耕作</strong>っていうお医者さんに面談されたとき、『その子の顔を思い出そうとしなければ大丈夫だから』って何度も言われました。のぶよ先生も、アルバムの写真を全部黒く塗りつぶしてくれて、それでやっと落ち着けたんです。……あなた、まさかのぶよ先生にその名前を言ったりしてないですよね？」
+            </p>
+          </div>
+        `
+      },
+
+      'file04': {
+        code: 'FILE-04',
+        type: 'main',
+        title: '小児精神科医・佐伯耕作「昭和61年 幼児集団異常反応 非公開報告書」',
+        meta: '1987年2月 作成（取扱注意・写し）',
+        source: 'MEDICAL-ARCHIVE: SAEKI-CONFIDENTIAL-1987-02',
+        render: () => `
+          <figure class="photo-figure">
+            <img class="normal-img" src="medical_file.jpg" data-ext-idx="0" onerror="tryNextExt(this, 'medical_file')" onclick="openLightbox(this.src)" alt="佐伯耕作医師の非公開調査報告書と資料">
+            <figcaption class="photo-caption">
+              <span>県立資料館・旧衛生部書庫から見つかった調査ファイル一式（クリックで拡大）</span>
+              <span>※机上にマイクロカセットおよび35mmスライドマウントを確認</span>
+            </figcaption>
+          </figure>
+
+          <div class="report-sheet">
+            <div class="report-stamp">取扱注意 ／ 部外秘</div>
+            <div class="report-title">昭和61年11月 幼児集団異常反応（通称：顔隠し騒動）特別調査報告書</div>
+            <p style="font-size:0.88rem; margin-bottom:12px;">
+              作成者：国立小児精神衛生研究班 主任 <strong>佐伯 耕作</strong><br>
+              提出先：厚生省児童家庭局 特別対策室（昭和62年2月10日）
+            </p>
+
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>調査項目</th>
+                  <th>所見・確認事実</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>感染源（媒体）</strong></td>
+                  <td>全国14都府県・37施設で発症した園児218名全員が、全国保育連盟配布の<strong>研修用35mmスライド『No.86-11』</strong>または広報誌『すくすく』第114号を閲覧していた。</td>
+                </tr>
+                <tr>
+                  <td><strong>生理学的・認知的反応</strong></td>
+                  <td>被験体K（久世静子）の顔面を鮮明に記憶・想起し続けている者ほど、暗所や鏡面において「被験体Kがこちらを覗き込んでいる」という視覚異常が急速に悪化する。</td>
+                </tr>
+                <tr>
+                  <td><strong>緊急封じ込め処置（必須2段階）</strong></td>
+                  <td>
+                    万が一、顔面画像が再露出し認知汚染が発生した場合は、以下の2段階処置を速やかに実施すること。<br>
+                    <strong>【手順1：物理遮断】</strong> 閲覧可能な媒体上の被験体Kの顔面を、本人の手で完全に黒く塗りつぶし、視認不可能な状態にすること。<br>
+                    <strong>【手順2：認知遮断】</strong> 顔面遮断の直後、<strong>『忘却誓約書』</strong>に同意・実行し、記憶および関連記録を封じること。
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="memo-card" style="margin-top:14px; border-left-color:#c93b3b; background:#191214;">
+              <h3 style="color:#e58080;">付記：未回収案件に関する重大懸念</h3>
+              <p>
+                焼却リストを精査したところ、<strong>研修スライド原板『86-11』のマスター1枚が、県教育センターの地下倉庫から紛失したまま未回収</strong>となっている。もし将来デジタル化等で再び人の目に触れれば、同じ認知汚染が再発する恐れがある。
+              </p>
+            </div>
+          </div>
+        `
+      },
+
+      'file05': {
+        code: 'FILE-05',
+        type: 'main',
+        title: '県教育センター 誤公開キャッシュ（スライド原板 86-11）',
+        meta: '2026年10月 誤アップロード・3時間後削除',
+        source: 'EDU-CENTER-CACHE: SLIDE_86_11_RAW.JPG // STATUS: PURGED',
+        render: () => {
+          const canSeal = state.badEndReached;
+          const isBlacked = state.slideBlackedOut;
+          const isTrue = state.trueEndReached;
+          return `
+          <figure class="photo-figure eerie-filter" id="slide-figure">
+            <div class="paint-stage" id="paint-stage">
+              <img src="slide_corrupted.jpg" data-ext-idx="0" onerror="tryNextExt(this, 'slide_corrupted')" alt="1986年11月19日おゆうぎ室の未修正スライド写真">
+              <canvas id="blackout-canvas" width="960" height="540" class="${canSeal && !isBlacked ? 'can-paint' : ''}"></canvas>
+              <div class="paint-whisper" id="paint-whisper"></div>
+            </div>
+            <figcaption class="photo-caption">
+              <span>${isBlacked ? '【顔面遮断済】研修スライド原板 No.86-11（黒塗り処置完了）' : '【閲覧注意】復元キャッシュ: 研修スライド原板 No.86-11（1986/11/19 あかね台保育園 おゆうぎ室）'}</span>
+              <span>※周囲の園児全員が顔を伏せている</span>
+            </figcaption>
+
+            ${canSeal ? `
+              <div class="quiet-paint-bar ${isBlacked ? 'done' : ''}" id="quiet-paint-bar">
+                <div class="quiet-paint-top">
+                  <span id="paint-status-text">
+                    ${isBlacked
+                      ? '✔ 顔面遮断完了：被験体Kの顔は完全に黒く塗りつぶされました'
+                      : 'CACHE EDIT: 画像上をドラッグ／なぞることで黒インクを上書き可能'}
+                  </span>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span id="seal-pct" style="${isBlacked ? '' : 'display:none;'}">遮断率: ${isBlacked ? '100%' : '0%'}</span>
+                    ${!isBlacked ? '<button class="btn-action secondary" id="btn-clear-paint" type="button">やり直す</button>' : ''}
+                  </div>
+                </div>
+                <div class="seal-meter-wrap ${isBlacked ? 'show' : ''}" id="seal-meter-wrap">
+                  <div class="seal-meter-bar" id="seal-meter-bar" style="width:${isBlacked ? '100%' : '0%'};"></div>
+                </div>
+              </div>
+            ` : ''}
+          </figure>
+
+          ${isBlacked && !isTrue ? `
+            <div class="pledge-box" id="pledge-box">
+              <h3>緊急封じ込めプロトコル STEP 2：『忘却誓約書』の実行</h3>
+              <p style="font-size:0.86rem; color:#b8c7bf; margin-bottom:14px; font-family:var(--sans);">
+                物理遮断（黒塗り）の完了を確認しました。以下の3項目に同意し、認知遮断プロトコルを実行してください。
+              </p>
+              <label class="pledge-check">
+                <input type="checkbox" class="pledge-cb">
+                <span>1. 私は、高柳信代（のぶよ）および関係者に対し、昭和61年あかね台保育園の記憶を二度と想起させないことを誓約します。</span>
+              </label>
+              <label class="pledge-check">
+                <input type="checkbox" class="pledge-cb">
+                <span>2. 私は、被験体K（久世静子）の顔面・氏名・おゆうぎ室の記憶を破棄し、鏡面および暗所においてその存在を認識しないことを誓約します。</span>
+              </label>
+              <label class="pledge-check">
+                <input type="checkbox" class="pledge-cb">
+                <span>3. 私は、本アーカイブ内の危険媒体を完全に封印し、調査を直ちに終了することに同意します。</span>
+              </label>
+              <div class="seal-actions">
+                <button class="btn-action success-btn" id="btn-execute-seal" type="button" disabled>記憶を封印し、再封印プロトコルを実行する</button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${isTrue ? `
+            <div class="sealed-append" style="margin-bottom:18px;">
+              [SEAL COMPLETE] 顔面遮断および忘却誓約書の実行が完了しています。最終記録 [END-TRUE] から結末を確認できます。
+            </div>
+          ` : ''}
+
+          <div class="sns-feed">
+            <div class="sns-head">
+              <div><strong>県教育センター デジタル化委託業者 障害報告書（抜粋・2026/10/18）</strong></div>
+              <div style="font-family:var(--mono); font-size:0.74rem; color:#e07272;">INCIDENT #26-1018</div>
+            </div>
+            <div class="sns-post">
+              <div class="sns-meta">作業担当：K.T（スキャン工程責任者）</div>
+              <div class="sns-text">
+                地下書庫の古い35mmスライドの一括スキャン中、プラスチック枠に赤いマジックで<strong>「絶対に見るな／86-11／11月20日」</strong>と走り書きされた1枚を誤って読み取り、公開テストサーバーへ同期してしまいました。
+              </div>
+            </div>
+            <div class="sns-post urgent">
+              <div class="sns-meta">作業担当：K.T（追記：2026/10/19 04:12）</div>
+              <div class="sns-text">
+                検品をしていたアルバイト2名が画面を見た直後に救急搬送されました。削除する直前に3回画像を開き直したのですが、<strong>開くたびに、真ん中に立っている女の子の目がこちらに焦点を合わせてきているように見えました。</strong>昨夜から、家の風呂場の鏡におかっぱ頭の小さい影が映るんです。
+              </div>
+            </div>
+          </div>
+
+          <div class="memo-card">
+            <h3>調査者メモ：残された最後の鍵</h3>
+            <p>
+              スライドの枠に書かれていた日付――<strong>「11月20日」</strong>。
+              のぶよの日誌の最後にも「11月20日にあったことはテープに録って押入れの底に封じた」とあった。今、その<strong>カセット</strong>を再生して文字起こしを取り込むところだ。
+            </p>
+          </div>
+        `;
+        }
+      },
+
+      'file06': {
+        code: 'FILE-06',
+        type: 'danger',
+        title: '【最終記録】1986/11/20 録音テープ書き起こし ＆ 2026/12/26 異常ログ',
+        meta: 'WARNING: 記憶汚染プロトコル抵触',
+        source: 'TAPE-TRANSCRIPT: 19861120_NOBUYO // LIVE-MSG: 20261226',
+        render: () => `
+          <div class="tape-box">
+            <div class="tape-header">
+              ▶ PLAYBACK: MICRO-CASSETTE [UNLABELED] // 録音日時推定：1986年11月20日 22:40頃 // 音声：高柳信代（当時24歳）
+            </div>
+            （激しいノイズと、荒い呼吸音。紙をマジックで強く擦るような音が断続的に聞こえる）<br><br>
+            「……これを録ったら、私はぜんぶ忘れる。佐伯先生との誓約書どおり、名前も、顔も、あかね台にいたことも、全部頭から消す。……でも、もし誰かが何十年か後にあのアルバムを見つけてしまったときのために、これだけは残しておく。<br><br>
+            今日、11月20日の夕方、静子ちゃんが休んだから家庭訪問に行ったんです。入園願書の住所に行ったら、そこはもう何十年も前に沈んだ古い村の空き地でした。家なんてなかった。久世なんて名字の人もいなかった。<br><br>
+            怖くなって保育園に戻ったら、真っ暗な玄関に、静子ちゃんの上履きだけが綺麗に並んでいたんです。振り返ったら、暗いおゆうぎ室のガラス戸の向こうに静子ちゃんが立っていました。……顔が、昨日までと少し違っていた。笑っていたんです。そして、ガラス越しに口だけ動かして、はっきりこう言いました。<br><br>
+            <span class="scrawl">『せんせい、わたしの かお、おぼえてくれて うれしい。つぎは せんせいの おうちに いくね』</span><br><br>
+            ……あの子は、<strong>『顔をはっきり思い出した人間』のところにしか来られない</strong>んです。だから私は、アルバムの顔を全部黒く塗りつぶした。記憶ごと封印して、一生思い出さないって決めた。<br><br>
+            もし、これを見ているあなたが――私のアルバムの黒塗りを見て、あの子の名前を調べて、<strong>あの子の『顔』まで見てしまったのなら……もう遅い。</strong><br>
+            お願いだから、私に思い出させないで……。あの子の顔を、もう誰の目にも触れさせないで……。」<br><br>
+            （ガチャリと激しい物音。録音終了）
+          </div>
+
+          <figure class="photo-figure eerie-filter">
+            <img class="normal-img" src="mirror_night.jpg" data-ext-idx="0" onerror="tryNextExt(this, 'mirror_night')" onclick="openLightbox(this.src)" alt="夜の家の洗面台の鏡に映る黒い小さな影">
+            <figcaption class="photo-caption">
+              <span>【緊急受信画像】2026年12月26日 19:24 調査者スマホより自動同期</span>
+              <span>※洗面台の鏡の左下を確認してください</span>
+            </figcaption>
+          </figure>
+
+          <div class="sns-feed">
+            <div class="sns-head" style="background:#1c0c0c; border-bottom-color:#632020;">
+              <div style="color:#f08888;"><strong>リアルタイム着信・メッセージログ（2026年12月26日）</strong></div>
+              <div style="font-family:var(--mono); font-size:0.74rem; color:#e57373;">LIVE SYNC</div>
+            </div>
+            <div class="sns-post urgent">
+              <div class="sns-meta">19:18 ｜ 従兄弟（のぶよ宅より）</div>
+              <div class="sns-text">
+                今すぐ電話に出てくれ！！ さっきから、のぶよばあちゃんの様子が完全におかしい！！<br>
+                家の鏡という鏡を全部ハンマーで叩き割って、押入れの奥に閉じこもって泣き叫んでるんだ。「あんたが名前を言ったから思い出しちゃった」「静子ちゃんが玄関の前で笑ってる」って！！
+              </div>
+            </div>
+            <div class="sns-post urgent">
+              <div class="sns-meta">19:25 ｜ 従兄弟（のぶよ宅より）</div>
+              <div class="sns-text">
+                お前、<strong>「86-11」の写真、開いただろ……？</strong><br>
+                今すぐ画面を消して、家の鏡を見るな。さっきのぶよが押入れから叫んでた。<br>
+                <strong>「もう、あの子はこっちにはいない。顔を見たそっちに行った」</strong>って――。
+              </div>
+            </div>
+          </div>
+
+          <div class="dread-box">
+            <h3>■ ARCHIVE TERMINATED — 私たちはその記憶に触れてはいけなかった</h3>
+            <p>
+              40年間、のぶよが必死に黒く塗りつぶし、記憶の底に閉じ込めてきた「久世静子」の顔。
+              私たちが過去の記事を掘り起こし、隠されていたスライド原板を開いてしまったことで、封印は完全に解かれた。洗面所のほうから、小さな足音が近づいてくる。
+            </p>
+            <p class="subtle-clue">
+              ……けれど、震える頭の中で、ひとつの事実だけが引っかかっている。<br>
+              40年前、のぶよも、おゆうぎ室にいた子どもたちも、一度はあの顔を真正面から見てしまったはずだ。それでも彼女たちは、40年間を生き延びてきた。<br>
+              あのとき、のぶよは写真の顔を自分の手で真っ黒に塗りつぶし、佐伯の報告書にある手順で蓋を閉じた。――そして今、私が見てしまった「あの写真」は、まだこのアーカイブの中に、顔が剥き出しのまま残っている。
+            </p>
+          </div>
+        `
+      },
+
+      'end_true': {
+        code: 'END-TRUE',
+        type: 'true',
+        title: '【TRUE END】再封印完了 — 2026/12/26 19:42 事後記録',
+        meta: 'TRUE END：記憶遮断・再封印成功',
+        source: 'PROTOCOL-RESULT: SEAL-SUCCESS // ARCHIVE PURGED',
+        render: () => `
+          <div class="true-end-box">
+            <h3>■ TRUE END：再封印完了 — 蓋は、ふたたび閉じられた</h3>
+            <p>
+              スライド原板の顔を真っ黒に塗りつぶし、『忘却誓約書』を実行した瞬間、スマートフォンの画面が一瞬だけ白く明滅した。
+              直前まで廊下の奥から聞こえていた、畳を擦るような小さな足音と、背筋を凍らせる視線の圧迫感が、嘘のようにすっと消え去った。
+            </p>
+            <p>
+              恐る恐る廊下の電気をつけ、洗面台の鏡を覗き込む。そこにはただ、蒼白な顔をした自分の姿だけが映っていた。鏡の隅にも、背後の暗がりにも、もう誰もいない。
+            </p>
+          </div>
+
+          <div class="sns-feed">
+            <div class="sns-head" style="background:#101c17; border-bottom-color:#2e5947;">
+              <div style="color:#8fd9b3;"><strong>メッセージログ（2026年12月26日）</strong></div>
+              <div style="font-family:var(--mono); font-size:0.74rem; color:#7ac998;">NORMAL</div>
+            </div>
+            <div class="sns-post calm">
+              <div class="sns-meta">19:44 ｜ 従兄弟（のぶよ宅より）</div>
+              <div class="sns-text">
+                なあ、さっきの件なんだけど……おかしなことになった。<br>
+                押入れから物音が止まったから恐る恐る開けたら、のぶよばあちゃんが普通に座ってて、「あら、なんだか急に変な夢を見てたみたい。お茶淹れようかしら」っていつもの調子で笑ってるんだ。<br>
+                しかも、さっき俺が「鏡を割った」って送ったよな？ 洗面所見に行ったら、鏡なんて1枚も割れてないんだよ。俺の勘違いだったのか……？ まあ、ばあちゃん元気そうだからよかったけど。
+              </div>
+            </div>
+            <div class="sns-post">
+              <div class="sns-meta">19:47 ｜ 従兄弟（のぶよ宅より）</div>
+              <div class="sns-text">
+                ところでさ、さっきお前が共有してくれた調査フォルダ、開こうとしたら中身が全部真っ白になってたぞ。お前、結局ばあちゃんの家の何を調べてたんだっけ？
+              </div>
+            </div>
+          </div>
+
+          <div class="fade-memory">
+            <div style="font-family:var(--mono); font-size:0.75rem; color:#7e9c8d; margin-bottom:10px;">
+              ■ 調査者・最後のメモ（2026年12月26日 19:52）
+            </div>
+            従兄弟からのメッセージを読んで、自分の机に広げたメモを見返した。<br>
+            たしかに私は、のぶよの家の戸棚から古い<span class="blank-word">保育園</span>のアルバムを見つけ、そこである女の子の顔が黒く塗りつぶされているのを不審に思って調べていたはずだ。<br><br>
+            ……あれ。<br>
+            その女の子の名前は、なんだったっけ。<br>
+            さっきまで何度も検索して、写真まで見たはずなのに――名前も、声も、どんな<span class="blank-word">顔</span>をしていたのかも、霧がかかったようにどうしても思い出せない。<br><br>
+            ただ、心の奥底で、なにか強い本能だけが静かにこう告げている。<br>
+            <strong>「それでいい。二度と思い出すな」</strong>と。
+          </div>
+
+          <div class="memo-card" style="margin-top:18px; border-left-color:#54a884;">
+            <h3>アーカイブ収集状況</h3>
+            <p>
+              <strong>到達結末：</strong> TRUE END（再封印完了）<br>
+              <strong>補足記録の収集：</strong> <span id="true-sub-count"></span> / 6 件
+            </p>
+            <p style="font-size:0.84rem; color:var(--text-dim);">
+              ※左のリストから変化した <strong>FILE-00</strong> や未回収の補足記録を閲覧することも、右上の「履歴リセット」から最初から遊び直すこともできます。
+            </p>
+          </div>
+        `
+      },
+
+      // ===== 補足・隠し資料（6件）=====
+      'sub01': {
+        code: 'SUB-01',
+        type: 'sub',
+        title: 'アルバムのインク・紙質観察メモ（複数回の重ね塗り）',
+        meta: '補足調査：黒塗り痕跡の拡大検証',
+        source: 'NOTE: INK-ANALYSIS-01',
+        render: () => `
+          <div class="memo-card">
+            <h3>拡大鏡による黒塗り痕跡の検証メモ</h3>
+            <p>
+              のぶよ宅で見つけた卒園アルバムの黒塗り部分を強い光に透かして観察したところ、奇妙な事実に気づいた。
+            </p>
+            <p>
+              黒インクは一度に塗られたものではない。微妙に色味と光沢の異なる油性ペンで、<strong>少なくとも4回以上、何年も間隔を空けて上から重ね塗りされていた</strong>のだ。一番上の新しいインクの層はまだわずかに油性ペン特有の匂いが残っていた。
+            </p>
+            <p style="color:#d68a8a;">
+              なぜのぶよは、記憶を封印したはずなのに何年おきかにアルバムを開き、上から黒く塗り直していたのか。……放っておくと「黒塗りの下から顔が浮き上がってくる」とでも感じていたのだろうか。
+            </p>
+          </div>
+        `
+      },
+
+      'sub02': {
+        code: 'SUB-02',
+        type: 'sub',
+        title: '全国保育連盟「広報誌・研修スライド緊急回収通達（極秘）」',
+        meta: '1986年11月27日 各都道府県支部宛て',
+        source: 'FAX-ARCHIVE: HOIKU-RENMEI-861127',
+        render: () => `
+          <div class="report-sheet">
+            <div class="report-stamp">至急・親展・焼却厳守</div>
+            <div class="report-title">広報誌『すくすく』第114号 および 研修スライド『86-11』の即時回収について</div>
+            <p style="font-size:0.9rem; line-height:1.9;">
+              各加盟保育施設長 殿<br><br>
+              昭和61年11月20日付で送付いたしました広報誌『すくすく』第114号および同封の研修用スライド『No.86-11』につきまして、重大な不備が確認されました。<br><br>
+              <strong>本通達を受領次第、園児および職員の目に一切触れぬよう直ちに回収し、中身を確認せず焼却処分してください。</strong><br>
+              ※誤って閲覧した園児に「顔・鏡への異常な恐怖」が見られた場合は、速やかに厚生省対策室（担当：佐伯）まで連絡願います。
+            </p>
+          </div>
+        `
+      },
+
+      'sub03': {
+        code: 'SUB-03',
+        type: 'sub',
+        title: '赤根町 住宅地図（1986年版）および入園願書住所照合',
+        meta: '久世静子の届出住所「大字深沢312」調査',
+        source: 'MAP-ARCHIVE: AKANE-1986-FUKASAWA',
+        render: () => `
+          <div class="memo-card">
+            <h3>久世静子の届出住所に関する照合結果</h3>
+            <p>
+              あかね台保育園の旧名簿控えに記載されていた久世静子の住所は<strong>「赤根町大字深沢312番地」</strong>、保護者名は<strong>「久世 澄（くぜ すみ）」</strong>とあった。
+            </p>
+            <p>
+              しかし、昭和61年当時の住宅地図および役場の除籍簿を確認したところ、<strong>大字深沢の300番台は昭和44年（1969年）のダム建設に伴う集団移転によりすでに廃村・水没していた区域</strong>であり、1986年時点で民家は一軒も存在しない。
+            </p>
+            <p style="color:#d68a8a;">
+              当時の送迎記録には「久世静子：毎日徒歩にて単独登園・単独降園」と記されていた。5歳の子供が、水没したはずの旧集落の方向から毎日ひとりで歩いて通っていたことになる。
+            </p>
+          </div>
+        `
+      },
+
+      'sub04': {
+        code: 'SUB-04',
+        type: 'sub',
+        title: 'あかね台保育園・元園長（田村義雄）に関する地元紙ベタ記事',
+        meta: '1987年5月9日 地方紙社会面',
+        source: 'NEWS-CLIP: AKANE-LOCAL-19870509',
+        render: () => `
+          <div class="paper-clip">
+            <div class="paper-head">
+              <span>赤根タイムズ（夕刊・第3面）</span>
+              <span>昭和62年（1987年）5月9日</span>
+            </div>
+            <div class="paper-headline">元保育園長、自宅で衰弱保護<br>室内の鏡すべてに新聞紙</div>
+            <div class="paper-text">
+               八日午後、今年三月に閉園した旧あかね台保育園の元園長・田村義雄さん（五八）が、赤根町内の自宅で激しい衰弱状態となっているのを訪ねてきた親族が発見し、病院へ搬送した。<br>
+               発見当時、自宅の洗面所や居間の鏡、ガラス窓のすべてに黒い墨を塗った新聞紙が隙間なく貼り付けられていたという。田村さんは病院で「小さい子が外から顔を覗いている」「名前を呼ぶな」などと錯乱した様子で繰り返していた。
+            </div>
+          </div>
+        `
+      },
+
+      'sub05': {
+        code: 'SUB-05',
+        type: 'sub',
+        title: 'オカルト匿名掲示板 過去ログ（2002年「86年のしずこちゃん騒動」）',
+        meta: 'ネット上の都市伝説・目撃談の断片',
+        source: 'BBS-CACHE: occult-ch/20020914-shizuko',
+        render: () => `
+          <div class="sns-feed">
+            <div class="sns-head">
+              <div><strong>【昭和末期】封印された集団ヒステリー事件を語るスレ（2002/09/14）</strong></div>
+              <div style="font-family:var(--mono); font-size:0.74rem; color:var(--text-dim);">過去ログ倉庫</div>
+            </div>
+            <div class="sns-post">
+              <div class="sns-meta">284 ：本当にあった怖い名無し ：02/09/14 01:12</div>
+              <div class="sns-text">
+                1986年の秋に全国の保育園で子供が一斉にパニックになった「かおとり騒動（にらめっこ事件）」覚えてる奴いる？ 先生がプロジェクターで全国の保育園紹介のスライドを見せた日、クラスの半分くらいが急に泣き出して大変なことになった。
+              </div>
+            </div>
+            <div class="sns-post">
+              <div class="sns-meta">289 ：本当にあった怖い名無し ：02/09/14 01:19</div>
+              <div class="sns-text">
+                >>284 うわ、それ覚えてるわ。スライドの1枚に、周りの子が全員机に突っ伏してるのに、真ん中で1人だけカメラ見て笑ってるおかっぱの女の子が写ってたんだよな。お化けとか血まみれとかじゃないのに、見た瞬間に全身の毛が逆立つくらい生理的に気持ち悪かった。
+              </div>
+            </div>
+            <div class="sns-post">
+              <div class="sns-meta">295 ：本当にあった怖い名無し ：02/09/14 01:28</div>
+              <div class="sns-text">
+                >>289 やめろ思い出すな。「顔を思い出したら夜に鏡から見てくる」ってガチで噂になってた。この話するな、スレ落とせ。
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      'sub06': {
+        code: 'SUB-06',
+        type: 'sub',
+        title: 'のぶよのかかりつけ医 診察メモ（解離性健忘の所見）',
+        meta: '2026年12月 家族向け説明メモ',
+        source: 'CLINIC-MEMO: TAKAYANAGI-202612',
+        render: () => `
+          <div class="memo-card">
+            <h3>かかりつけ内科・神経内科 相談メモ（2026年12月22日）</h3>
+            <p style="background:#0e1014; padding:12px; border-left:2px solid #7ca4cc; font-size:0.88rem;">
+              「高柳信代さんの認知機能検査は年齢相応以上に極めて良好ですが、<strong>昭和61年（1986年）の1年間に関するエピソード記憶だけが、まるで外科的に切り取られたように完全に欠落</strong>しています。<br>
+              典型的な『解離性健忘』の所見です。ご本人の脳が耐え難い恐怖体験から心身を守るために無意識に蓋をしている状態ですので、当時の写真を見せたり、無理に思い出させようとしたりするのは極めて危険です。」
+            </p>
+          </div>
+        `
+      }
+    };
+
+    // ---- 検索インデックス ----
+    const SEARCH_INDEX = [
+      {
+        id: 'file01',
+        requires: ['file00'],
+        keywords: ['久世静子', 'くぜしずこ', '静子', 'しずこ', 'あかね台保育園', 'あかね台', 'すみれ組', 'すみれぐみ', '赤根町'],
+        desc: '1986年11月の新聞記事・あかね台保育園廃園記録'
+      },
+      {
+        id: 'file02',
+        requires: ['file00'],
+        keywords: ['高柳信代', 'たかやなぎのぶよ', 'のぶよ', '信代', '保育日誌', '日誌', '押入れ', 'おしいれ', 'クレヨン', '私物'],
+        desc: 'のぶよ宅の押入れから発見された昭和61年観察日誌とクレヨン画'
+      },
+      {
+        id: 'file03',
+        requires: ['file01'],
+        keywords: ['11月19日', '十一月十九日', 'おゆうぎ室', 'お遊戯室', '森田健太', 'もりたけんた', '森田', '長谷川麻衣', 'はせがわまい', '長谷川', '元園児', '子供たち'],
+        desc: '元すみれ組園児のSNS投稿および聞き取り証言'
+      },
+      {
+        id: 'file04',
+        requires: ['file01'],
+        keywords: ['佐伯耕作', 'さえきこうさく', '佐伯', '集団ヒステリー', 'ヒステリー', '報告書', '非公開報告書', '厚生省', '医師', '顔隠し'],
+        desc: '小児精神科医・佐伯耕作による昭和61年非公開調査報告書'
+      },
+      {
+        id: 'file05',
+        requires: ['file04'],
+        keywords: ['86-11', '8611', '研修スライド', 'スライド', '原板', '教育センター', 'デジタル', '未回収'],
+        desc: '県教育センター誤公開キャッシュ（スライド原板 86-11）'
+      },
+      {
+        id: 'file06',
+        requires: ['file05'],
+        keywords: ['11月20日', '十一月二十日', '忘却誓約書', '誓約書', 'カセット', 'テープ', '録音', 'しずこちゃん'],
+        desc: '1986/11/20 録音テープ書き起こし ＆ 2026/12/26 異常ログ',
+        isBadEnding: true
+      },
+      {
+        id: 'sub01',
+        requires: ['file00'],
+        keywords: ['黒塗り', 'くろぬり', '塗りつぶし', '油性マジック', 'マジック', 'インク', 'アルバム'],
+        desc: '卒園アルバムの黒塗りインク・紙質鑑定メモ'
+      },
+      {
+        id: 'sub02',
+        requires: ['file03'],
+        keywords: ['すくすく', '全国保育連盟', '保育連盟', '広報誌', '回収', '通達', '114号'],
+        desc: '全国保育連盟 広報誌・スライド緊急回収通達書（極秘）'
+      },
+      {
+        id: 'sub03',
+        requires: ['file01'],
+        keywords: ['久世', 'くぜ', '深沢', 'ふかさわ', '住所', '入園願書', '空き地', '久世澄', 'ダム'],
+        desc: '久世静子の届出住所「赤根町大字深沢312」住宅地図照合'
+      },
+      {
+        id: 'sub04',
+        requires: ['file01'],
+        keywords: ['田村義雄', 'たむらよしお', '田村', '園長', '廃園', '閉園'],
+        desc: '元園長・田村義雄に関する1987年の地元紙ベタ記事'
+      },
+      {
+        id: 'sub05',
+        requires: ['file01'],
+        keywords: ['かおとり', 'にらめっこ', '都市伝説', '噂', '掲示板', '2ch', 'オカルト'],
+        desc: '2002年オカルト匿名掲示板過去ログ「86年のしずこちゃん騒動」'
+      },
+      {
+        id: 'sub06',
+        requires: ['file02'],
+        keywords: ['解離性健忘', '健忘', '記憶', '記憶喪失', 'かかりつけ', '病院', '診察', '認知症'],
+        desc: '2026年12月 のぶよのかかりつけ医・診察メモ'
+      }
+    ];
+
+    const EERIE_RESPONSES = [
+      { words: ['顔', 'かお'], msg: 'ERROR: 顔面データの照会は禁止されています。思い出そうとしないでください。' },
+      { words: ['鏡', 'かがみ'], msg: 'NOTICE: 今、部屋の鏡を確認しましたか？ 端のほうに誰も映っていませんか？' },
+      { words: ['後ろ', 'うしろ'], msg: 'SYSTEM: 後ろを振り返る必要はありません。まだ廊下のほうです。' },
+      { words: ['助けて', 'たすけて'], msg: 'LOG: 40年前、同じ状況に置かれた人間は「2つの手順」を実行しました。' },
+      { words: ['怖い', 'こわい', '気持ち悪い', 'きもちわるい'], msg: 'LOG: 生理的嫌悪感および視線恐怖は、初期の認知反応と一致しています。' },
+      { words: ['忘れる', 'わすれる', 'わすれろ'], msg: 'WARNING: 見たままでは忘れられません。まず視認できない状態にする必要があります。' },
+      { words: ['幽霊', 'ゆうれい', '心霊', '呪い', 'のろい', 'お化け'], msg: 'NO RECORD: 心霊現象としての記録はありません。確認されているのは「視認と記憶による伝播」のみです。' }
+    ];
+
+    function normalize(str) {
+      return str
+        .trim()
+        .replace(/[\s ・\-_「」『』()（）]/g, '')
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .toLowerCase();
+    }
+
+    // ---- Canvas 黒塗りギミック初期化（FILE-05）----
+    function initPaintCanvas() {
+      const canvas = document.getElementById('blackout-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      if (state.slidePaintDataUrl) {
+        const savedImg = new Image();
+        savedImg.onload = () => ctx.drawImage(savedImg, 0, 0, canvas.width, canvas.height);
+        savedImg.src = state.slidePaintDataUrl;
+      }
+
+      if (!state.badEndReached || state.slideBlackedOut) {
+        initPledgeControls();
+        return;
+      }
+
+      const GRID_COLS = 6;
+      const GRID_ROWS = 6;
+      const TARGET_X0 = canvas.width * 0.465;
+      const TARGET_X1 = canvas.width * 0.535;
+      const TARGET_Y0 = canvas.height * 0.34;
+      const TARGET_Y1 = canvas.height * 0.455;
+      const coveredCells = new Set();
+      const totalCells = GRID_COLS * GRID_ROWS;
+      const REQUIRED_RATIO = 0.80;
+
+      let painting = false;
+      let lastX = 0;
+      let lastY = 0;
+      let whispered30 = false;
+      let whispered60 = false;
+
+      const whisperEl = document.getElementById('paint-whisper');
+      const pctEl = document.getElementById('seal-pct');
+      const barWrapEl = document.getElementById('seal-meter-wrap');
+      const barEl = document.getElementById('seal-meter-bar');
+      const paintBarEl = document.getElementById('quiet-paint-bar');
+      const statusTextEl = document.getElementById('paint-status-text');
+      const figureEl = document.getElementById('slide-figure');
+
+      function showWhisper(text) {
+        if (!whisperEl) return;
+        whisperEl.textContent = text;
+        whisperEl.classList.add('show');
+        if (figureEl) {
+          figureEl.classList.remove('shake-subtle');
+          void figureEl.offsetWidth;
+          figureEl.classList.add('shake-subtle');
+        }
+        playSound('eerie');
+        setTimeout(() => {
+          if (whisperEl) whisperEl.classList.remove('show');
+        }, 1600);
+      }
+
+      function getCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (canvas.width / rect.width),
+          y: (e.clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      function markCoverage(cx, cy, radius) {
+        const cellW = (TARGET_X1 - TARGET_X0) / GRID_COLS;
+        const cellH = (TARGET_Y1 - TARGET_Y0) / GRID_ROWS;
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            const gx = TARGET_X0 + (c + 0.5) * cellW;
+            const gy = TARGET_Y0 + (r + 0.5) * cellH;
+            const dist = Math.hypot(cx - gx, cy - gy);
+            if (dist <= radius + 4) {
+              coveredCells.add(`${r}_${c}`);
+            }
+          }
+        }
+      }
+
+      function drawMarkerStroke(x1, y1, x2, y2) {
+        const brushRadius = 18;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.strokeStyle = 'rgba(8, 8, 10, 0.92)';
+        ctx.lineWidth = brushRadius * 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.lineWidth = brushRadius * 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x1 + (Math.random() - 0.5) * 4, y1 + (Math.random() - 0.5) * 4);
+        ctx.lineTo(x2 + (Math.random() - 0.5) * 4, y2 + (Math.random() - 0.5) * 4);
+        ctx.stroke();
+        ctx.restore();
+
+        const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 8));
+        for (let i = 0; i <= steps; i++) {
+          const px = x1 + ((x2 - x1) * i) / steps;
+          const py = y1 + ((y2 - y1) * i) / steps;
+          markCoverage(px, py, brushRadius * 0.72);
+        }
+
+        const ratio = Math.min(1, coveredCells.size / (totalCells * REQUIRED_RATIO));
+        const pct = Math.round(ratio * 100);
+
+        // 顔領域にインクが乗ったら初めて静かに反応を出す
+        if (pct > 0) {
+          if (paintBarEl) paintBarEl.classList.add('active-paint');
+          if (barWrapEl) barWrapEl.classList.add('show');
+          if (pctEl) {
+            pctEl.style.display = 'inline';
+            pctEl.style.color = '#e88080';
+            pctEl.textContent = `遮断率: ${pct}%`;
+          }
+          if (statusTextEl) {
+            statusTextEl.style.color = '#e88080';
+            statusTextEl.textContent = '被験体Kの顔面領域を遮断中…';
+          }
+          if (barEl) barEl.style.width = `${pct}%`;
+        }
+
+        if (pct >= 35 && !whispered30) {
+          whispered30 = true;
+          showWhisper('やめて けさないで');
+        } else if (pct >= 70 && !whispered60) {
+          whispered60 = true;
+          showWhisper('まだ みえてるよ');
+        }
+
+        if (ratio >= 1 && !state.slideBlackedOut) {
+          painting = false;
+          state.slideBlackedOut = true;
+          try {
+            state.slidePaintDataUrl = canvas.toDataURL('image/png');
+          } catch (e) {}
+          saveState();
+          playSound('hit');
+          document.getElementById('search-feedback').className = 'search-feedback hit';
+          document.getElementById('search-feedback').textContent = '物理遮断を確認：スライド原板上の顔面データが黒塗りされました。';
+          renderSidebar();
+          renderViewer();
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.slideBlackedOut) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        painting = true;
+        const p = getCoords(e);
+        lastX = p.x;
+        lastY = p.y;
+        playMarkerScratch();
+        drawMarkerStroke(p.x, p.y, p.x + 0.5, p.y + 0.5);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!painting || state.slideBlackedOut) return;
+        e.preventDefault();
+        const p = getCoords(e);
+        playMarkerScratch();
+        drawMarkerStroke(lastX, lastY, p.x, p.y);
+        lastX = p.x;
+        lastY = p.y;
+      });
+
+      const stopPaint = () => { painting = false; };
+      canvas.addEventListener('pointerup', stopPaint);
+      canvas.addEventListener('pointercancel', stopPaint);
+
+      const clearBtn = document.getElementById('btn-clear-paint');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          playSound('click');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          coveredCells.clear();
+          whispered30 = false;
+          whispered60 = false;
+          if (paintBarEl) paintBarEl.classList.remove('active-paint');
+          if (barWrapEl) barWrapEl.classList.remove('show');
+          if (pctEl) {
+            pctEl.style.display = 'none';
+            pctEl.textContent = '遮断率: 0%';
+          }
+          if (statusTextEl) {
+            statusTextEl.style.color = '';
+            statusTextEl.textContent = 'CACHE EDIT: 画像上をドラッグ／なぞることで黒インクを上書き可能';
+          }
+          if (barEl) barEl.style.width = '0%';
+        });
+      }
+    }
+
+    // ---- 忘却誓約書（STEP 2）----
+    function initPledgeControls() {
+      const boxes = document.querySelectorAll('.pledge-cb');
+      const execBtn = document.getElementById('btn-execute-seal');
+      if (!boxes.length || !execBtn) return;
+
+      const checkAll = () => {
+        const allChecked = Array.from(boxes).every(cb => cb.checked);
+        execBtn.disabled = !allChecked;
+      };
+      boxes.forEach(cb => cb.addEventListener('change', () => {
+        playSound('click');
+        checkAll();
+      }));
+
+      execBtn.addEventListener('click', () => {
+        executeTrueEnding();
+      });
+    }
+
+    // ---- TRUE END 発動演出 ----
+    function executeTrueEnding() {
+      const overlay = document.getElementById('flash-overlay');
+      const l1 = document.getElementById('flash-line-1');
+      const l2 = document.getElementById('flash-line-2');
+      overlay.classList.add('active');
+      playSound('seal');
+
+      l1.textContent = 'EXECUTING MEMORY SEAL PROTOCOL...';
+      l2.textContent = 'スライド原板 [86-11] 顔面データ遮断確認 / 忘却誓約書を受理';
+
+      setTimeout(() => {
+        l1.textContent = 'RE-SEALING COMPLETE.';
+        l2.textContent = '記憶遮断プロセス完了 — あなたはもう、あの顔を思い出せない';
+      }, 1100);
+
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        state.trueEndReached = true;
+        if (!state.unlocked.includes('end_true')) {
+          state.unlocked.push('end_true');
+        }
+        state.activeId = 'end_true';
+        saveState();
+        document.getElementById('search-feedback').className = 'search-feedback hit';
+        document.getElementById('search-feedback').textContent = '再封印プロトコルが完了しました。';
+        renderSidebar('end_true');
+        renderViewer();
+      }, 2400);
+    }
+
+    // ---- ヒント更新 ----
+    function updateHint() {
+      const hintBody = document.getElementById('hint-body');
+      if (!state.unlocked.includes('file01')) {
+        hintBody.innerHTML = '<strong>【手がかり 1】</strong><br>アルバムの名簿にあった女の子の名前（<strong>久世静子</strong>）や、保育園名（<strong>あかね台保育園</strong>）を検索してみましょう。';
+      } else if (!state.unlocked.includes('file02')) {
+        hintBody.innerHTML = '<strong>【手がかり 2】</strong><br>のぶよ（<strong>高柳信代</strong>）は事件直後に退職しています。のぶよの家の<strong>押入れ</strong>や彼女の名前を検索してみてください。';
+      } else if (!state.unlocked.includes('file03')) {
+        hintBody.innerHTML = '<strong>【手がかり 3】</strong><br>日誌で筆跡が乱れた日付（<strong>11月19日</strong>）や場所（<strong>おゆうぎ室</strong>）、当時の園児名（森田健太・長谷川麻衣）を検索しましょう。';
+      } else if (!state.unlocked.includes('file04')) {
+        hintBody.innerHTML = '<strong>【手がかり 4】</strong><br>新聞や証言に出た小児精神科医（<strong>佐伯耕作</strong>）や、事件名（<strong>集団ヒステリー</strong>）を検索してください。';
+      } else if (!state.unlocked.includes('file05')) {
+        hintBody.innerHTML = '<strong>【手がかり 5】</strong><br>報告書に書かれた未回収スライドの番号（<strong>86-11</strong>）や<strong>研修スライド</strong>を検索してください。';
+      } else if (!state.unlocked.includes('file06')) {
+        hintBody.innerHTML = '<strong>【手がかり 6】</strong><br>スライド枠と日誌に共通する日付（<strong>11月20日</strong>）、または<strong>カセット</strong>を検索してください。';
+      } else if (!state.slideBlackedOut) {
+        hintBody.innerHTML = '<strong>【調査記録：完了？】</strong><br>……本当にこれで終わりだろうか。佐伯医師の報告書に書かれていた「2つの処置」と、すでに開いてしまった「あの写真」をもう一度見返してみてほしい。';
+      } else if (!state.trueEndReached) {
+        hintBody.innerHTML = '<strong>【処置継続中】</strong><br>顔面の遮断は終わった。報告書にあった2つ目の手順を実行しよう。';
+      } else {
+        hintBody.innerHTML = '<strong>【再封印完了】</strong><br>すべての主要記録と再封印が完了しました。[FILE-00]に戻ると変化が確認できます。<br><br>※未回収の補足記録（6件）がある場合は、<strong>黒塗り / すくすく / 深沢 / 園長 / 都市伝説 / 解離性健忘</strong> も検索してみてください。';
+      }
+    }
+
+    // ---- サイドバー描画 ----
+    function renderSidebar(flashId = null) {
+      const list = document.getElementById('file-list');
+      list.innerHTML = '';
+
+      state.unlocked.forEach(id => {
+        const doc = DOCUMENTS[id];
+        if (!doc) return;
+        const li = document.createElement('li');
+        li.className = 'file-item' + (state.activeId === id ? ' active' : '') + (flashId === id ? ' new-flash' : '');
+        const tagClass = doc.type === 'sub' ? 'tag-sub' : (doc.type === 'danger' ? 'tag-danger' : (doc.type === 'true' ? 'tag-true' : ''));
+        const typeLabel = doc.type === 'sub' ? '補足記録' : (doc.type === 'danger' ? 'CRITICAL' : (doc.type === 'true' ? 'TRUE END' : '主要記録'));
+
+        li.innerHTML = `
+          <div class="file-code">
+            <span>${doc.code}</span>
+            <span class="${tagClass}">${typeLabel}</span>
+          </div>
+          <div class="file-name">${doc.title}</div>
+          <div class="file-meta">${doc.meta}</div>
+        `;
+        li.addEventListener('click', () => {
+          playSound('click');
+          state.activeId = id;
+          saveState();
+          renderSidebar();
+          renderViewer();
+        });
+        list.appendChild(li);
+      });
+
+      const mainIds = ['file00', 'file01', 'file02', 'file03', 'file04', 'file05', 'file06'];
+      const subIds = ['sub01', 'sub02', 'sub03', 'sub04', 'sub05', 'sub06'];
+      const mainCount = mainIds.filter(id => state.unlocked.includes(id)).length;
+      const subCount = subIds.filter(id => state.unlocked.includes(id)).length;
+
+      document.getElementById('file-count').textContent = `${state.unlocked.length}件`;
+      document.getElementById('main-pill').textContent = `主要記録: ${mainCount} / 7`;
+      document.getElementById('sub-pill').textContent = `補足記録: ${subCount} / 6`;
+
+      // TRUE END到達時のみバッジ表示（未到達時は存在を隠す）
+      const bTrue = document.getElementById('badge-true');
+      bTrue.classList.toggle('visible', state.trueEndReached);
+
+      const contam = isContaminated();
+      document.body.classList.toggle('contaminated', contam);
+      document.body.classList.toggle('sealed', state.trueEndReached);
+
+      const dot = document.getElementById('sys-dot');
+      dot.className = 'sys-dot' + (contam ? ' alert' : (state.trueEndReached ? ' sealed-dot' : ''));
+
+      if (contam) {
+        document.title = 'あの子の顔を思い出してしまった';
+        document.getElementById('sys-sub').textContent = 'ALERT: MEMORY CONTAMINATION DETECTED // 1986-11-20';
+      } else if (state.trueEndReached) {
+        document.title = '個人調査アーカイブ：再封印完了';
+        document.getElementById('sys-sub').textContent = 'LOCAL INDEX: AKANEDAI-86 // STATUS: RE-SEALED';
+      } else {
+        document.title = '個人調査アーカイブ：1986 あかね台保育園事案';
+        document.getElementById('sys-sub').textContent = 'LOCAL INDEX: AKANEDAI-86 // STATUS: ACTIVE';
+      }
+
+      updateHint();
+    }
+
+    // ---- ビューア描画 ----
+    function renderViewer() {
+      const doc = DOCUMENTS[state.activeId] || DOCUMENTS['file00'];
+      const viewer = document.getElementById('viewer');
+      viewer.innerHTML = `
+        <div class="viewer-topbar">
+          <div class="viewer-id">${doc.code} // ${doc.title}</div>
+          <div class="viewer-source">${doc.source}</div>
+        </div>
+        <div class="viewer-body">
+          ${doc.render()}
+        </div>
+      `;
+
+      const trueSubEl = document.getElementById('true-sub-count');
+      if (trueSubEl) {
+        const subIds = ['sub01', 'sub02', 'sub03', 'sub04', 'sub05', 'sub06'];
+        trueSubEl.textContent = subIds.filter(id => state.unlocked.includes(id)).length;
+      }
+
+      if (state.activeId === 'file05') {
+        initPaintCanvas();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---- 資料を開く ----
+    function openRecord(entry, feedbackEl) {
+      const alreadyUnlocked = state.unlocked.includes(entry.id);
+      if (!alreadyUnlocked) {
+        state.unlocked.push(entry.id);
+      }
+      state.activeId = entry.id;
+
+      if (entry.isBadEnding) {
+        state.badEndReached = true;
+      }
+      saveState();
+
+      if (entry.isBadEnding && !alreadyUnlocked) {
+        playSound('dread');
+        feedbackEl.className = 'search-feedback eerie';
+        feedbackEl.textContent = `CRITICAL: 最終記録 [${DOCUMENTS[entry.id].code}] が復元されました。記憶汚染の警告が出ています。`;
+      } else if (!alreadyUnlocked) {
+        playSound('hit');
+        feedbackEl.className = 'search-feedback hit';
+        feedbackEl.textContent = `新規資料を取得しました: [${DOCUMENTS[entry.id].code}] ${DOCUMENTS[entry.id].title}`;
+      } else {
+        playSound('click');
+        feedbackEl.className = 'search-feedback hit';
+        feedbackEl.textContent = `取得済みの資料 [${DOCUMENTS[entry.id].code}] を表示しました。`;
+      }
+
+      document.getElementById('search-results-box').classList.remove('open');
+      renderSidebar(alreadyUnlocked ? null : entry.id);
+      renderViewer();
+    }
+
+    // ---- 検索フォーム ----
+    document.getElementById('search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputEl = document.getElementById('search-input');
+      const feedback = document.getElementById('search-feedback');
+      const srBox = document.getElementById('search-results-box');
+      const srList = document.getElementById('sr-list');
+      const rawQuery = inputEl.value.trim();
+      const query = normalize(rawQuery);
+
+      srBox.classList.remove('open');
+
+      if (!query) {
+        feedback.className = 'search-feedback';
+        feedback.textContent = '検索語を入力してください。';
+        return;
+      }
+
+      const matchedEntries = SEARCH_INDEX.filter(entry =>
+        entry.keywords.some(kw => {
+          const nkw = normalize(kw);
+          if (nkw === query) return true;
+          if (query.length >= 2 && (nkw.includes(query) || query.includes(nkw))) return true;
+          return false;
+        })
+      );
+
+      const available = matchedEntries.filter(entry =>
+        entry.requires.every(req => state.unlocked.includes(req))
+      );
+      const locked = matchedEntries.filter(entry =>
+        !entry.requires.every(req => state.unlocked.includes(req))
+      );
+
+      if (available.length === 1) {
+        openRecord(available[0], feedback);
+        inputEl.value = '';
+        return;
+      }
+
+      if (available.length > 1) {
+        playSound('hit');
+        feedback.className = 'search-feedback hit';
+        feedback.textContent = `「${rawQuery}」で ${available.length} 件の記録がヒットしました。一覧から選択してください。`;
+        document.getElementById('sr-count').textContent = `SEARCH RESULTS: 「${rawQuery}」 (${available.length}件)`;
+        srList.innerHTML = '';
+
+        available.forEach(entry => {
+          const doc = DOCUMENTS[entry.id];
+          const isNew = !state.unlocked.includes(entry.id);
+          const item = document.createElement('div');
+          item.className = 'sr-item';
+          item.innerHTML = `
+            <div>
+              <div class="sr-item-title">[${doc.code}] ${doc.title}</div>
+              <div class="sr-item-meta">${entry.desc}</div>
+            </div>
+            ${isNew ? '<span class="sr-badge-new">NEW</span>' : '<span class="sr-item-meta">閲覧済</span>'}
+          `;
+          item.addEventListener('click', () => {
+            openRecord(entry, feedback);
+            inputEl.value = '';
+          });
+          srList.appendChild(item);
+        });
+
+        srBox.classList.add('open');
+        return;
+      }
+
+      if (locked.length > 0) {
+        playSound('miss');
+        feedback.className = 'search-feedback warn';
+        feedback.textContent = `ACCESS RESTRICTED: 「${rawQuery}」に関する記録が存在しますが、前提資料が未確認のため参照できません。`;
+        return;
+      }
+
+      const eerie = EERIE_RESPONSES.find(item =>
+        item.words.some(w => normalize(w) === query || (query.length >= 2 && query.includes(normalize(w))))
+      );
+      if (eerie) {
+        playSound('eerie');
+        feedback.className = 'search-feedback eerie';
+        feedback.textContent = eerie.msg;
+        return;
+      }
+
+      playSound('miss');
+      feedback.className = 'search-feedback miss';
+      feedback.textContent = `NO RECORD: 「${rawQuery}」に一致する記録はアーカイブ内に見つかりません。`;
+    });
+
+    document.getElementById('sr-close').addEventListener('click', () => {
+      document.getElementById('search-results-box').classList.remove('open');
+    });
+
+    document.getElementById('hint-toggle').addEventListener('click', () => {
+      playSound('click');
+      const body = document.getElementById('hint-body');
+      const arrow = document.getElementById('hint-arrow');
+      const isOpen = body.classList.toggle('open');
+      arrow.textContent = isOpen ? '▲' : '▼';
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      if (!confirm('すべての調査履歴・黒塗り状態・エンディング記録を初期化しますか？')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        unlocked: ['file00'],
+        activeId: 'file00',
+        badEndReached: false,
+        slideBlackedOut: false,
+        slidePaintDataUrl: null,
+        trueEndReached: false
+      };
+      document.getElementById('search-results-box').classList.remove('open');
+      document.getElementById('search-feedback').className = 'search-feedback';
+      document.getElementById('search-feedback').textContent = 'RESET: 調査履歴を初期化しました。';
+      renderSidebar();
+      renderViewer();
+    });
+
+    loadState();
+    renderSidebar();
+    renderViewer();
+  </script>
+</body>
+</html>
