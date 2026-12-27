@@ -179,6 +179,50 @@
     }
     .red-flash-veil.active { opacity: 1; }
 
+    /* ===== DOC-05 顔アップびっくり演出 ===== */
+    .jumpscare-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 2800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .jumpscare-overlay.active {
+      display: flex;
+    }
+    .jumpscare-overlay img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: 50% 39.5%;
+      filter: contrast(1.35) saturate(0.55) brightness(0.92);
+      animation: faceSnapZoom 0.92s cubic-bezier(0.12, 0.9, 0.18, 1) forwards;
+    }
+    @keyframes faceSnapZoom {
+      0%   { transform: scale(1.0) translate(0, 0); filter: invert(0.9) contrast(1.6); }
+      10%  { transform: scale(3.8) translate(-6px, 4px); filter: contrast(1.45) saturate(0.45); }
+      22%  { transform: scale(3.95) translate(6px, -5px); }
+      36%  { transform: scale(3.85) translate(-5px, -3px); }
+      52%  { transform: scale(4.05) translate(5px, 4px); filter: invert(0.85) contrast(1.6); }
+      62%  { transform: scale(3.95) translate(-4px, 3px); filter: contrast(1.4) saturate(0.5); }
+      85%  { transform: scale(4.1) translate(2px, -2px); opacity: 1; }
+      100% { transform: scale(4.2) translate(0, 0); opacity: 0; }
+    }
+
+    /* 怖さ控えめ版：枠内でじんわり寄るマイルド演出 */
+    .paint-stage img.mild-face-zoom {
+      transform-origin: 50% 35.5%;
+      animation: mildFaceZoom 2.2s ease-in-out;
+    }
+    @keyframes mildFaceZoom {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.45); }
+    }
+
     /* 初回モード選択 */
     .mode-overlay {
       position: fixed; inset: 0; background: rgba(24, 24, 26, 0.88); backdrop-filter: blur(6px);
@@ -581,6 +625,9 @@
 
   <div class="red-flash-veil" id="red-flash-veil"></div>
   <div class="edge-phantom-layer" id="edge-phantom-layer"></div>
+  <div class="jumpscare-overlay" id="jumpscare-overlay">
+    <img id="jumpscare-img" src="" alt="">
+  </div>
 
   <!-- 初回表示モード選択 -->
   <div class="mode-overlay" id="mode-overlay">
@@ -930,6 +977,88 @@
       } catch (e) {}
     }
 
+    // びっくり演出用の衝撃音（重低音インパクト＋不協和音）
+    function playScareStinger() {
+      if (!audioEnabled || isMildMode()) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+
+        const sub = audioCtx.createOscillator();
+        const subGain = audioCtx.createGain();
+        sub.type = 'sawtooth';
+        sub.frequency.setValueAtTime(115, now);
+        sub.frequency.exponentialRampToValueAtTime(28, now + 0.45);
+        subGain.gain.setValueAtTime(0.24, now);
+        subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+        sub.connect(subGain);
+        subGain.connect(audioCtx.destination);
+        sub.start(now);
+        sub.stop(now + 0.58);
+
+        [622.25, 659.25, 932.33].forEach((freq) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.linearRampToValueAtTime(freq * 0.94, now + 0.75);
+          g.gain.setValueAtTime(0.045, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.82);
+        });
+      } catch (e) {}
+    }
+
+    // DOC-05 初回表示時の顔アップびっくり演出
+    function triggerSlideFaceZoom() {
+      if (state.slideBlackedOut) return;
+
+      if (isMildMode()) {
+        setTimeout(() => {
+          const img = document.querySelector('#paint-stage img');
+          if (!img) return;
+          img.classList.remove('mild-face-zoom');
+          void img.offsetWidth;
+          img.classList.add('mild-face-zoom');
+          playTinnitus(1.1, 0.7);
+        }, 450);
+        return;
+      }
+
+      setTimeout(() => {
+        if (state.activeDoc !== 'doc05' || state.slideBlackedOut) return;
+        const overlay = document.getElementById('jumpscare-overlay');
+        const img = document.getElementById('jumpscare-img');
+        if (!overlay || !img) return;
+
+        const base = imgBase('slide_corrupted');
+        img.dataset.extIdx = '0';
+        img.onerror = () => tryNextExt(img, base);
+        img.src = `${base}.jpg`;
+
+        overlay.classList.remove('active');
+        void overlay.offsetWidth;
+        overlay.classList.add('active');
+
+        playScareStinger();
+        playTinnitus(2.0, 1.15);
+        triggerVibrate([160, 40, 220]);
+
+        const veil = document.getElementById('red-flash-veil');
+        if (veil) {
+          veil.classList.add('active');
+          setTimeout(() => veil.classList.remove('active'), 320);
+        }
+
+        setTimeout(() => {
+          overlay.classList.remove('active');
+        }, 940);
+      }, 650);
+    }
+
     function playHeartbeatPulse(level01) {
       if (!audioEnabled) return;
       try {
@@ -1155,6 +1284,8 @@
       document.body.classList.remove('glitch-invert', 'glitch-skew');
       const veil = document.getElementById('red-flash-veil');
       if (veil) veil.classList.remove('active');
+      const scare = document.getElementById('jumpscare-overlay');
+      if (scare) scare.classList.remove('active');
     }
 
     // ===== 聞き込み・電話データ（キーワード太字なし） =====
@@ -2709,7 +2840,6 @@
         }
       }
 
-      // p02（分岐ハブ）かつ Aルートの行き止まりに到達済みなら、真相ルートへの再分岐ゲートを追加表示
       if (pageId === 'p02' && state.deadEndReached) {
         if (state.truthBranchUnlocked) {
           const nextB = PAGES[REBRANCH_GATE.nextPage];
@@ -2815,7 +2945,6 @@
       const cur = state.pageSteps[pageId] || 1;
       if (cur < p.steps.length) {
         state.pageSteps[pageId] = cur + 1;
-        // a03の最後まで読んだら「行き止まり到達」フラグを立てる
         if (pageId === 'a03' && state.pageSteps[pageId] >= p.steps.length) {
           state.deadEndReached = true;
           playSound('eerie');
@@ -2893,7 +3022,6 @@
       updateHint();
     }
 
-    // 折りたたみ任意ヒント（ここだけ見やすさのため太字を使用）
     function updateHint() {
       const hintBody = document.getElementById('hint-body');
 
@@ -3220,6 +3348,7 @@
     function openDocument(entry, feedbackEl) {
       const doc = DOCUMENTS[entry.id];
       const alreadyUnlocked = state.unlockedDocs.includes(entry.id);
+      const shouldZoomScare = (entry.id === 'doc05' && !alreadyUnlocked && !state.slideBlackedOut);
       if (!alreadyUnlocked) state.unlockedDocs.push(entry.id);
       state.activeDoc = entry.id;
       saveState();
@@ -3230,7 +3359,6 @@
         feedbackEl.textContent = `復元完了: [${doc.code}] ${doc.title}`;
       } else if (entry.id === 'doc05' && !alreadyUnlocked) {
         playSound('hit');
-        playTinnitus(1.8, 0.9);
         feedbackEl.className = 'search-feedback eerie';
         feedbackEl.textContent = `WARNING: [${doc.code}] 未回収スライド原板を展開しました。`;
       } else if (!alreadyUnlocked) {
@@ -3248,6 +3376,10 @@
       syncMoodTheme();
       renderArchive();
       syncDroneAudio();
+
+      if (shouldZoomScare) {
+        triggerSlideFaceZoom();
+      }
     }
 
     document.getElementById('search-form').addEventListener('submit', (e) => {
