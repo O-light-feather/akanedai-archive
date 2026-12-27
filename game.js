@@ -731,6 +731,7 @@ const INTERVIEW_SCRIPTS = {
 function askShopQuestion(qKey) {
   const s = state.interviews.shop;
   if (s.asked.includes(qKey) || s.ended) return;
+  if (qKey === 'q3' && (!s.asked.includes('q1') || !s.asked.includes('q2'))) return;
   playSound('click');
   s.started = true;
   s.asked.push(qKey);
@@ -763,6 +764,7 @@ function startPhoneCall(target) {
 function askPhoneQuestion(target, qKey) {
   const iv = state.interviews[target];
   if (!iv || iv.status !== 'live' || iv.asked.includes(qKey)) return;
+  if (qKey === 'q3' && (!iv.asked.includes('q1') || !iv.asked.includes('q2'))) return;
   playSound('click');
   iv.asked.push(qKey);
   const qData = INTERVIEW_SCRIPTS[target][qKey];
@@ -778,6 +780,7 @@ function askPhoneQuestion(target, qKey) {
 function renderShopInterview() {
   const s = state.interviews.shop;
   const script = INTERVIEW_SCRIPTS.shop;
+  const canAskQ3 = s.asked.includes('q1') && s.asked.includes('q2');
   let logHtml = '';
   s.asked.forEach(k => {
     const q = script[k];
@@ -789,9 +792,13 @@ function renderShopInterview() {
   const keys = ['q1', 'q2', 'q3'];
   const buttonsHtml = s.ended
     ? `<div class="call-ended-note">店主は店の奥へ引っ込んでしまった。これ以上は聞けそうにない。</div>`
-    : `<div class="action-q-list">${keys.map(k => `
-        <button type="button" class="btn-q" ${s.asked.includes(k) ? 'disabled' : ''} onclick="askShopQuestion('${k}')">${script[k].label}</button>
-      `).join('')}</div>`;
+    : `<div class="action-q-list">${keys.map(k => {
+        const isAsked = s.asked.includes(k);
+        const isLocked = (k === 'q3' && !canAskQ3);
+        const cls = 'btn-q' + (isAsked ? ' asked' : '') + (isLocked ? ' locked' : '');
+        const label = isLocked ? `🔒 ${script[k].label}（先に上の2つを聞いてください）` : script[k].label;
+        return `<button type="button" class="${cls}" ${(isAsked || isLocked) ? 'disabled' : ''} onclick="askShopQuestion('${k}')">${label}</button>`;
+      }).join('')}</div>`;
   return `
     <div class="action-card">
       <div class="action-card-head">
@@ -809,6 +816,7 @@ function renderShopInterview() {
 function renderPhoneUI(target, personLabel, subNote) {
   const iv = state.interviews[target];
   const script = INTERVIEW_SCRIPTS[target];
+  const canAskQ3 = iv.asked.includes('q1') && iv.asked.includes('q2');
   const statusMap = {
     idle: { text: '未発信', cls: '' },
     ringing: { text: '呼び出し中…', cls: 'live' },
@@ -836,9 +844,13 @@ function renderPhoneUI(target, personLabel, subNote) {
     const keys = ['q1', 'q2', 'q3'];
     const qButtons = iv.status === 'ended'
       ? `<div class="call-ended-note">ツーツーツー……（相手側から通話が切断されました）</div>`
-      : `<div class="action-q-list">${keys.map(k => `
-          <button type="button" class="btn-q" ${iv.asked.includes(k) ? 'disabled' : ''} onclick="askPhoneQuestion('${target}', '${k}')">${script[k].label}</button>
-        `).join('')}</div>`;
+      : `<div class="action-q-list">${keys.map(k => {
+          const isAsked = iv.asked.includes(k);
+          const isLocked = (k === 'q3' && !canAskQ3);
+          const cls = 'btn-q' + (isAsked ? ' asked' : '') + (isLocked ? ' locked' : '');
+          const label = isLocked ? `🔒 ${script[k].label}（先に上の2つを聞いてください）` : script[k].label;
+          return `<button type="button" class="${cls}" ${(isAsked || isLocked) ? 'disabled' : ''} onclick="askPhoneQuestion('${target}', '${k}')">${label}</button>`;
+        }).join('')}</div>`;
     bodyHtml = `<div class="chat-list">${logHtml}</div>${qButtons}`;
   }
   return `
@@ -911,7 +923,7 @@ const PAGE_GATES = {
     routes: [
       {
         nextPage: 'a03',
-        answers: ['下駄箱', 'げたばこ', '靴箱', 'くつばこ', '上履き', 'うわばき']
+        answers: ['下駄箱', 'げたばこ', '玄関の下駄箱', 'げんかんのげたばこ', '玄関下駄箱', '靴箱', 'くつばこ', '玄関の靴箱', 'げんかんのくつばこ', '上履き', 'うわばき']
       }
     ]
   },
@@ -2271,7 +2283,7 @@ function normalize(str) {
     .toLowerCase();
 }
 
-// ===== 検索履歴の記録・表示 =====
+// ===== 検索履歴の記録・削除・表示 =====
 function recordSearchHistory(rawQuery, status, resultLabel) {
   const norm = normalize(rawQuery);
   if (!norm) return;
@@ -2289,6 +2301,16 @@ function recordSearchHistory(rawQuery, status, resultLabel) {
   renderSearchHistory();
 }
 
+function deleteSearchHistory(norm) {
+  playSound('click');
+  state.searchHistory = (state.searchHistory || []).filter(item => item.norm !== norm);
+  saveState();
+  renderSearchHistory();
+  if (state.searchHistory.length === 0) {
+    closeSearchHistory();
+  }
+}
+
 function renderSearchHistory() {
   const listEl = document.getElementById('sh-list');
   if (!listEl) return;
@@ -2302,16 +2324,34 @@ function renderSearchHistory() {
   state.searchHistory.forEach(item => {
     const row = document.createElement('div');
     row.className = 'sh-item';
+
     const wordSpan = document.createElement('span');
     wordSpan.className = 'sh-word';
     wordSpan.textContent = item.query;
+
+    const rightWrap = document.createElement('div');
+    rightWrap.className = 'sh-right';
 
     const badgeSpan = document.createElement('span');
     badgeSpan.className = `sh-badge ${item.status}`;
     badgeSpan.textContent = item.resultLabel;
 
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'sh-del-btn';
+    delBtn.textContent = '×';
+    delBtn.title = 'この履歴を削除';
+    delBtn.setAttribute('aria-label', `${item.query} を履歴から削除`);
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteSearchHistory(item.norm);
+    });
+
+    rightWrap.appendChild(badgeSpan);
+    rightWrap.appendChild(delBtn);
+
     row.appendChild(wordSpan);
-    row.appendChild(badgeSpan);
+    row.appendChild(rightWrap);
     row.addEventListener('click', () => {
       const inputEl = document.getElementById('search-input');
       if (inputEl) inputEl.value = item.query;
