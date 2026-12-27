@@ -452,6 +452,100 @@
     .chat-speaker { font-family: var(--mono); font-size: 0.71rem; color: var(--text-dim); margin-bottom: 3px; font-weight: 700; }
     .chat-msg.urgent .chat-speaker { color: #f09595; }
 
+    /* ===== ページ進行キーワードゲート ===== */
+    .gate-card {
+      margin-top: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--accent);
+      border-radius: 5px;
+      padding: 15px 16px;
+      animation: fadeStep 0.35s ease;
+    }
+    .gate-card.solved {
+      border-left-color: #366953;
+      background: var(--bg-panel-head);
+    }
+    .gate-kicker {
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--highlight);
+      letter-spacing: 0.08em;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+    .gate-question {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 11px;
+      line-height: 1.65;
+    }
+    .gate-form {
+      display: flex;
+      gap: 8px;
+    }
+    .gate-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      color: var(--text-strong);
+      padding: 10px 12px;
+      font-size: 0.93rem;
+      border-radius: 4px;
+      outline: none;
+      font-family: var(--sans);
+    }
+    .gate-input:focus { border-color: var(--accent-bright); }
+    .gate-submit {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0 16px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .gate-submit:hover { background: var(--accent-bright); }
+    .gate-feedback {
+      margin-top: 7px;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      min-height: 16px;
+      color: #b54545;
+    }
+    body.mood-2 .gate-feedback, body.mood-3 .gate-feedback { color: #eb7c7c; }
+    .gate-solved-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-main);
+    }
+    .gate-solved-tag {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: #2f7556;
+      font-weight: 700;
+    }
+    body.mood-2 .gate-solved-tag, body.mood-3 .gate-solved-tag { color: #7ed4a6; }
+    .btn-gate-move {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-gate-move:hover { background: var(--accent-bright); }
+
     /* ===== インタラクティブ取材・電話・現地聞き込みUI ===== */
     .action-card {
       margin: 16px 0;
@@ -778,7 +872,7 @@
       .pane.mobile-active { display: flex; }
       .pane-header { padding: 10px 14px; }
       .story-scroll, .archive-scroll { max-height: none; padding: 14px 14px 26px; }
-      .search-input { font-size: 16px; }
+      .search-input, .gate-input { font-size: 16px; }
       .mode-grid { grid-template-columns: 1fr; }
       .mode-panel { padding: 20px 16px; }
     }
@@ -789,7 +883,7 @@
   <div class="red-flash-veil" id="red-flash-veil"></div>
   <div class="edge-phantom-layer" id="edge-phantom-layer"></div>
 
-  <!-- 初回表示モード選択（日常カットでネタバレ防止） -->
+  <!-- 初回表示モード選択 -->
   <div class="mode-overlay" id="mode-overlay">
     <div class="mode-panel">
       <div class="mode-kicker">DISPLAY &amp; EFFECT SETTING</div>
@@ -936,7 +1030,7 @@
     }
 
     // ---- 状態管理 ----
-    const STORAGE_KEY = 'nobuyo_slowburn_v4';
+    const STORAGE_KEY = 'nobuyo_slowburn_v5';
     function createDefaultState() {
       return {
         visualMode: null,
@@ -1391,7 +1485,7 @@
           label: '「当時の園児の『久世静子』ちゃんって覚えてますか？」',
           me: 'あの、すみれ組にいた「久世静子」ちゃんっていう女の子、ご存知ないですか？',
           replySpeaker: '文具店の店主（70代）',
-          reply: '…………。ごめんね、その名前はこの辺りでは口にしないことになってるんだ。信代ちゃんにも、昔の園の話はもうしないでやっておくれ。そろそろ店を閉める時間だから。',
+          reply: '…………。ごめんね、その名前はこの辺りでは口にしないことになってるんだ。信代ちゃんもあの年の暮れ、店の前で顔を真っ青にして「押入れの奥の<strong>菓子缶</strong>に全部封じた」って呟いてたよ。昔の園の話はもうしないでやっておくれ。そろそろ店を閉める時間だから。',
           ends: true
         }
       },
@@ -1567,7 +1661,77 @@
     }
 
     // =================================================================
-    // 全10ページ（＋隠しTRUE END）物語データ（全9組の画像を組み込み）
+    // 各ページのキーワードゲート定義（毎ページ入力しないと進めない）
+    // =================================================================
+    const PAGE_GATES = {
+      'p01': {
+        nextPage: 'p02',
+        kicker: 'RECORD LOCK // 次の記録へ進む',
+        question: '戸棚の奥から見つかった卒園アルバムの表紙に記されていた年度は？',
+        placeholder: '例：昭和〇〇年度',
+        answers: ['昭和61年度', '昭和61年', '昭和61', 'しょうわ61ねんど', 'しょうわ61ねん', '61年度', '61年', '1986年度', '1986年', '1986']
+      },
+      'p02': {
+        nextPage: 'p03',
+        kicker: 'RECORD LOCK // 次の記録へ進む',
+        question: '閉園した「あかね台保育園」の跡地は、現在何になっている？',
+        placeholder: 'キーワードを入力…',
+        answers: ['町営駐車場', 'ちょうえいちゅうしゃじょう', '駐車場', 'ちゅうしゃじょう']
+      },
+      'p03': {
+        nextPage: 'p04',
+        kicker: 'RECORD LOCK // 次の記録へ進む',
+        question: '文具店の店主が語った、信代が当時の私物を押入れの奥に封じたと呟いていたものは？',
+        placeholder: 'キーワードを入力…',
+        answers: ['菓子缶', 'かしかん', 'お菓子の缶', 'おかしの缶', 'おかしかん', 'ブリキ缶', 'おせんべいの缶', 'せんべい缶', '缶']
+      },
+      'p04': {
+        nextPage: 'p05',
+        kicker: 'RECORD LOCK // 次の記録へ進む',
+        question: '昭和61年11月25日の新聞記事で、全国200人超の園児に相次いだと報じられた現象の名称は？',
+        placeholder: 'キーワードを入力…',
+        answers: ['幼児集団ヒステリー', 'ようじしゅうだんひすてりー', '集団ヒステリー', 'しゅうだんひすてりー', 'ヒステリー', 'ひすてりー']
+      },
+      'p05': {
+        nextPage: 'p06',
+        kicker: 'RECORD LOCK // 次の記録へ進む',
+        question: '1986年11月19日のおゆうぎ室の写真が掲載された、全国保育連盟の広報誌の名前は？',
+        placeholder: 'キーワードを入力…',
+        answers: ['すくすく', '広報誌すくすく', 'すくすく第114号', 'すくすく114号']
+      },
+      'p06': {
+        nextPage: 'p07',
+        kicker: 'RECORD LOCK // 次の記録へ進む',
+        question: '佐伯耕作の非公開報告書で、【手順2：認知遮断】として同意・実行が記された書類の名称は？',
+        placeholder: 'キーワードを入力…',
+        answers: ['忘却誓約書', 'ぼうきゃくせいやくしょ', '誓約書', 'せいやくしょ']
+      },
+      'p07': {
+        nextPage: 'p08',
+        kicker: 'RECORD LOCK // 次の記録へ進む',
+        question: '県教育センターの障害報告書にある、未回収スライドのプラスチック枠に赤いマジックで書かれていた日付は？',
+        placeholder: '例：〇月〇日',
+        answers: ['11月20日', '十一月二十日', 'じゅういちがつはつか', '11/20', '1120']
+      },
+      'p08': {
+        nextPage: 'p09',
+        kicker: 'RECORD LOCK // 次の記録へ進む',
+        question: '信代の観察日誌（12/20 18:45）の最後で、11月20日の出来事を録って押入れの底に封じたと記した媒体は？',
+        placeholder: 'キーワードを入力…',
+        answers: ['テープ', 'てーぷ', 'カセット', 'かせっと', 'カセットテープ', 'マイクロカセット', '録音テープ']
+      },
+      'p09': {
+        nextPage: 'p10',
+        kicker: 'RECORD LOCK // 最後の記録を照合する',
+        question: '11月20日の録音テープで、ガラス戸の向こうから静子が口だけ動かして言った言葉――「つぎは せんせいの 〇〇〇 に いくね」の空欄は？',
+        placeholder: '空欄の言葉を入力…',
+        answers: ['おうち', 'お家', '家', 'いえ', 'せんせいのおうち', '先生のおうち', '先生の家'],
+        triggersBadEnd: true
+      }
+    };
+
+    // =================================================================
+    // 全10ページ（＋隠しTRUE END）物語データ
     // =================================================================
     const PAGES = {
       'p01': {
@@ -1577,7 +1741,6 @@
         title: '年末の大掃除、のぶよの家',
         type: 'normal',
         nextBtnLabel: ['台所でお茶をもらう ▼', '居間の戸棚を片付ける ▼'],
-        nextPageUnlock: { id: 'p02', btnLabel: '古い布張りのアルバムを開いてみる →' },
         steps: [
           () => {
             const base = imgBase('living_room');
@@ -1742,7 +1905,7 @@
             const base = imgBase('stationery_shop');
             return `
               <p class="narration">
-                記録によると、あかね台保育園は昭和62年（1987年）3月に閉園していた。そこまでは地方の小さな保育園なら珍しくない話だ。
+                記録によると、あかね台保育園は昭和62年（1987年）3月に閉園し、跡地は町営駐車場になっていた。そこまでは地方の小さな保育園なら珍しくない話だ。
               </p>
               <div class="chat-list">
                 <div class="chat-msg me">
@@ -1772,11 +1935,8 @@
                 <div class="chat-list">
                   <div class="chat-msg">
                     <div class="chat-speaker">ユウキ（店を出たあと）</div>
-                    ……おい、今の見たか？ 「久世静子」って言った瞬間、あのおばあさん完全に顔色変わったぞ。「この辺では口にしないことになってる」ってどういうことだよ……。とりあえず、のぶよの家に戻ろう。
+                    ……おい、今の聞いたか？ 「久世静子」って言った瞬間、あのおばあさん完全に顔色変わったぞ。それに、のぶよが押入れの奥に何か封じたって……戻って確認してみるか。
                   </div>
-                </div>
-                <div class="story-footer-action">
-                  <button type="button" class="btn-story-next" onclick="unlockAndMovePage('p04')">のぶよの家へ戻る（18:45） →</button>
                 </div>
               ` : ''}
             `;
@@ -1797,12 +1957,12 @@
               家に戻ると、のぶよは落ち着いた様子で夕飯の支度を始めていた。さっきのアルバムのことは何事もなかったかのように「寒いのにありがとうね」と笑っている。
             </p>
             <p class="narration">
-              私たちは残っていた奥の和室の片付けを再開した。押入れの下段、古い座布団のさらに奥から、錆びかけたおせんべいのブリキ缶が出てきたのはそのときだった。
+              私たちは残っていた奥の和室の片付けを再開した。押入れの下段、古い座布団のさらに奥から、店主の言葉どおり錆びかけたおせんべいの<strong>菓子缶</strong>が出てきたのはそのときだった。
             </p>
             <div class="chat-list">
               <div class="chat-msg">
                 <div class="chat-speaker">ユウキ</div>
-                あれ、こんな奥に缶が押し込んであるぞ。ガムテープでぐるぐる巻きになってるな……のぶよの旧姓のハンコが蓋の裏に押してある。当時の私物かな。
+                あったぞ、こんな奥に押し込んである。ガムテープでぐるぐる巻きになってるな……のぶよの旧姓のハンコが蓋の裏に押してある。当時の私物だ。
               </div>
             </div>
           `,
@@ -1954,7 +2114,6 @@
         date: '2026年12月26日（土）18:40',
         title: '見てしまった素顔',
         type: 'normal',
-        nextPageUnlock: { id: 'p09', btnLabel: 'ユウキからの新着メッセージを読む（19:05） →' },
         steps: [
           () => `
             <p class="narration">
@@ -1970,7 +2129,7 @@
               </div>
               <div class="chat-msg me">
                 <div class="chat-speaker">私（18:46）</div>
-                ……ごめん、見ないほうがよかったよね。なんだか部屋が妙に静かで、さっきから耳の奥がずっと鳴ってる。
+                ……ごめん、見ないほうがよかったよね。なんだか部屋が妙に静かで、さっきから耳の奥がずっと鳴ってる。それより、プラスチック枠に書かれていた「11月20日」――のぶよの日誌の最後にも同じ日付が出てきたよね。
               </div>
             </div>
           `
@@ -2126,7 +2285,7 @@
     };
 
     // =================================================================
-    // 公開資料・Web検索アーカイブ（客観資料）
+    // 公開資料・Web検索アーカイブ（自動ページ解放を廃止）
     // =================================================================
     const DOCUMENTS = {
       'doc01': {
@@ -2134,7 +2293,6 @@
         type: 'main',
         title: '赤根町 施設沿革・あかね台保育園 閉園記録',
         source: 'ARCHIVE: AKANE-MUNICIPAL-1987',
-        unlocksPage: 'p03',
         render: () => `
           <div class="memo-card">
             <h3>赤根町 町立認可「あかね台保育園」 施設概要・沿革</h3>
@@ -2163,7 +2321,6 @@
         type: 'main',
         title: '中央毎日新聞（1986/11/25）「幼児の集団ヒステリー200人超」',
         source: 'NEWS-ARCHIVE: NATION-19861125',
-        unlocksPage: 'p05',
         render: () => `
           <div class="paper-clip">
             <div class="paper-head">
@@ -2185,7 +2342,6 @@
         type: 'main',
         title: '元・すみれ組園児のSNS投稿キャッシュ（2024年8月・削除済）',
         source: 'SNS-CACHE // @kenta_m_1980',
-        unlocksPage: 'p06',
         render: () => `
           <div class="sns-feed">
             <div class="sns-head">
@@ -2219,7 +2375,6 @@
         type: 'main',
         title: '小児精神科医・佐伯耕作「昭和61年 幼児集団異常反応 非公開報告書」',
         source: 'MEDICAL-ARCHIVE: SAEKI-CONFIDENTIAL-1987-02',
-        unlocksPage: 'p07',
         render: () => {
           const base = imgBase('medical_file');
           return `
@@ -2275,7 +2430,6 @@
         type: 'main',
         title: '県教育センター 誤公開キャッシュ（スライド原板 86-11）',
         source: 'EDU-CENTER-CACHE: SLIDE_86_11_RAW.JPG // PURGED',
-        unlocksPage: 'p08',
         render: () => {
           const canSeal = state.badEndReached;
           const isBlacked = state.slideBlackedOut;
@@ -2370,8 +2524,6 @@
         type: 'main',
         title: '1986/11/20 マイクロカセット音声 書き起こしデータ',
         source: 'TAPE-TRANSCRIPT: 19861120_NOBUYO',
-        unlocksPage: 'p10',
-        isBadEnding: true,
         render: () => `
           <div class="tape-box">
             <div class="tape-header">
@@ -2387,11 +2539,6 @@
             もし、これを見ているあなたが――私のアルバムの黒塗りを見て、あの子の名前を調べて、<strong>あの子の『顔』まで見てしまったのなら……もう遅い。</strong><br>
             お願いだから、私に思い出させないで……。あの子の顔を、もう誰の目にも触れさせないで……。」<br><br>
             （ガチャリと激しい物音。録音終了）
-          </div>
-          <div class="memo-card" style="border-left-color:#c93b3b;">
-            <p style="font-family:var(--mono); font-size:0.82rem;">
-              ▶ 「物語進行（12/26 19:24）」に緊急メッセージが届いています。
-            </p>
           </div>
         `
       },
@@ -2682,15 +2829,94 @@
       }
     }
 
-    function unlockAndMovePage(pageId) {
+    function moveToPage(pageId) {
+      if (!state.unlockedPages.includes(pageId)) return;
       playSound('click');
-      unlockPage(pageId, true);
       state.activePage = pageId;
+      state.unreadPages = state.unreadPages.filter(x => x !== pageId);
+      saveState();
+      renderStory();
+      if (window.innerWidth <= 960) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---- ページ下部のキーワードゲート検証 ----
+    function submitPageGate(e, pageId) {
+      e.preventDefault();
+      const gate = PAGE_GATES[pageId];
+      if (!gate) return;
+      const inputEl = document.getElementById(`gate-input-${pageId}`);
+      const fbEl = document.getElementById(`gate-fb-${pageId}`);
+      const val = normalize(inputEl ? inputEl.value : '');
+
+      if (!val) {
+        if (fbEl) fbEl.textContent = 'キーワードを入力してください。';
+        return;
+      }
+
+      const isCorrect = gate.answers.some(ans => normalize(ans) === val);
+      if (!isCorrect) {
+        playSound('miss');
+        if (fbEl) fbEl.textContent = 'キーワードが一致しません。物語の記録や資料検索の結果をもう一度確認してください。';
+        return;
+      }
+
+      // 正解！ 次のページを解放
+      unlockPage(gate.nextPage, true);
+
+      if (gate.triggersBadEnd) {
+        state.badEndReached = true;
+        playSound('dread');
+        triggerVibrate([120, 60, 180]);
+        setTimeout(() => playNotification('urgent'), 900);
+      } else {
+        playSound('hit');
+      }
+
       saveState();
       syncMoodTheme();
       renderStory();
-      updateHint();
-      if (window.innerWidth <= 960) window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderArchive();
+      syncDroneAudio();
+
+      if (window.innerWidth <= 960) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const scroll = document.getElementById('story-scroll');
+        if (scroll) scroll.scrollTop = 0;
+      }
+    }
+
+    function renderGateCard(pageId) {
+      const gate = PAGE_GATES[pageId];
+      if (!gate) return '';
+
+      const alreadySolved = state.unlockedPages.includes(gate.nextPage);
+      if (alreadySolved) {
+        const nextP = PAGES[gate.nextPage];
+        return `
+          <div class="gate-card solved">
+            <div class="gate-solved-row">
+              <div>
+                <div class="gate-solved-tag">✔ 記録照合済</div>
+                <div style="font-size:0.82rem; color:var(--text-dim); margin-top:2px;">次の記録（${nextP.tabLabel}：${nextP.title}）が解放されています</div>
+              </div>
+              <button type="button" class="btn-gate-move" onclick="moveToPage('${gate.nextPage}')">次のページへ →</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="gate-card">
+          <div class="gate-kicker">${gate.kicker}</div>
+          <div class="gate-question">${gate.question}</div>
+          <form class="gate-form" onsubmit="submitPageGate(event, '${pageId}')">
+            <input type="text" class="gate-input" id="gate-input-${pageId}" placeholder="${gate.placeholder}" autocomplete="off">
+            <button type="submit" class="gate-submit">進む</button>
+          </form>
+          <div class="gate-feedback" id="gate-fb-${pageId}"></div>
+        </div>
+      `;
     }
 
     function renderStory() {
@@ -2739,12 +2965,8 @@
             <button type="button" class="btn-story-next" onclick="advanceStoryStep('${currentP.id}')">${btnText}</button>
           </div>
         `;
-      } else if (currentP.nextPageUnlock && !state.unlockedPages.includes(currentP.nextPageUnlock.id)) {
-        html += `
-          <div class="story-footer-action">
-            <button type="button" class="btn-story-next" onclick="unlockAndMovePage('${currentP.nextPageUnlock.id}')">${currentP.nextPageUnlock.btnLabel}</button>
-          </div>
-        `;
+      } else if (PAGE_GATES[currentP.id]) {
+        html += renderGateCard(currentP.id);
       }
 
       scroll.innerHTML = html;
@@ -2753,10 +2975,6 @@
       if (trueSubEl) {
         const subIds = ['sub01', 'sub02', 'sub03', 'sub04', 'sub05', 'sub06'];
         trueSubEl.textContent = subIds.filter(id => state.unlockedDocs.includes(id)).length;
-      }
-
-      if (window.innerWidth > 960) {
-        setTimeout(() => { scroll.scrollTop = scroll.scrollHeight; }, 40);
       }
     }
 
@@ -2770,6 +2988,10 @@
         saveState();
         renderStory();
         updateHint();
+        if (window.innerWidth > 960) {
+          const scroll = document.getElementById('story-scroll');
+          setTimeout(() => { scroll.scrollTop = scroll.scrollHeight; }, 40);
+        }
       }
     }
 
@@ -2838,34 +3060,25 @@
 
     function updateHint() {
       const hintBody = document.getElementById('hint-body');
-      const p01Done = state.unlockedPages.includes('p02');
-      const p02Done = (state.pageSteps.p02 || 1) >= PAGES.p02.steps.length;
-      const p04Done = state.unlockedPages.includes('p04') && (state.pageSteps.p04 || 1) >= PAGES.p04.steps.length;
 
-      if (!p01Done || !p02Done) {
-        hintBody.innerHTML = '<strong>【まずは物語を読み進めよう】</strong><br>「物語進行」ページのボタンを押し、アルバムを見つけた場面（12/20 14:35）まで読み進めてください。';
-      } else if (!state.unlockedDocs.includes('doc01')) {
-        hintBody.innerHTML = '<strong>【調査ヒント】</strong><br>アルバムに載っていた保育園の名前<strong>「あかね台保育園」</strong>（または<strong>「赤根町」</strong>）を検索してみてください。';
-      } else if (!state.interviews.shop.ended) {
-        hintBody.innerHTML = '<strong>【物語が更新されました】</strong><br>物語進行の <strong>12/20 16:10</strong> で、跡地となりの文具店の店主に一通り話を聞いてみましょう。';
-      } else if (!p04Done) {
-        hintBody.innerHTML = '<strong>【物語を進めよう】</strong><br>のぶよの家へ戻り（<strong>12/20 18:45</strong>）、押入れから見つかった菓子缶を開けて日誌を読んでみましょう。';
-      } else if (!state.unlockedDocs.includes('doc02')) {
-        hintBody.innerHTML = '<strong>【調査ヒント】</strong><br>1986年11月に何が起きたのか、<strong>「久世静子」</strong>または<strong>「1986年11月」</strong>を検索してみてください。';
-      } else if (state.interviews.mai.status !== 'ended') {
-        hintBody.innerHTML = '<strong>【電話取材】</strong><br>物語進行の <strong>12/21 20:30</strong> で、当時の園児だった長谷川麻衣さんに電話をかけて話を聞いてみましょう。';
-      } else if (!state.unlockedDocs.includes('doc03')) {
-        hintBody.innerHTML = '<strong>【調査ヒント】</strong><br>長谷川さんが最後に名前を出した同級生<strong>「森田健太」</strong>、あるいは日誌の<strong>「おゆうぎ室」</strong>を検索してみてください。';
-      } else if (state.interviews.kenta.status !== 'ended') {
-        hintBody.innerHTML = '<strong>【電話取材】</strong><br>物語進行の <strong>12/22 22:10</strong> で、森田健太さんに電話をかけて話を聞いてみましょう。';
-      } else if (!state.unlockedDocs.includes('doc04')) {
-        hintBody.innerHTML = '<strong>【調査ヒント】</strong><br>森田健太さんとの通話で名前が出た小児精神科医<strong>「佐伯耕作」</strong>を検索してみてください。';
-      } else if (!state.unlockedDocs.includes('doc05')) {
-        hintBody.innerHTML = '<strong>【調査ヒント】</strong><br>佐伯医師の報告書にあった未回収スライドの番号<strong>「86-11」</strong>（または<strong>「研修スライド」</strong>）を検索してください。';
+      if (!state.unlockedPages.includes('p02')) {
+        hintBody.innerHTML = '<strong>【ヒント：12/20 13:20】</strong><br>物語を最後まで読み、ユウキが見つけたアルバムの表紙に書かれていた年度（<strong>昭和61年度</strong>）を下部の入力欄へ入れてください。';
+      } else if (!state.unlockedPages.includes('p03')) {
+        hintBody.innerHTML = '<strong>【ヒント：12/20 14:35】</strong><br>検索窓で<strong>「あかね台保育園」</strong>を調べ、跡地が現在何になっているか（<strong>町営駐車場</strong>）を物語ページ下部の入力欄へ入れてください。';
+      } else if (!state.unlockedPages.includes('p04')) {
+        hintBody.innerHTML = '<strong>【ヒント：12/20 16:10】</strong><br>文具店の店主に3つの質問をすべて聞き、信代が押入れの奥に封じたと呟いていたもの（<strong>菓子缶</strong>）を下部の入力欄へ入れてください。';
+      } else if (!state.unlockedPages.includes('p05')) {
+        hintBody.innerHTML = '<strong>【ヒント：12/20 18:45】</strong><br>菓子缶の中の日誌を読んだあと、検索窓で<strong>「久世静子」</strong>または<strong>「1986年11月」</strong>を調べ、新聞に載っている現象名（<strong>幼児集団ヒステリー</strong>）を物語ページの入力欄へ入れてください。';
+      } else if (!state.unlockedPages.includes('p06')) {
+        hintBody.innerHTML = '<strong>【ヒント：12/21 20:30】</strong><br>長谷川麻衣さんに電話して最後まで聞き、出てきた名前<strong>「森田健太」</strong>を検索してください。SNS投稿にある広報誌の名前（<strong>すくすく</strong>）を物語ページの入力欄へ入れます。';
+      } else if (!state.unlockedPages.includes('p07')) {
+        hintBody.innerHTML = '<strong>【ヒント：12/22 22:10】</strong><br>森田健太さんに電話して最後まで聞き、出てきた医師<strong>「佐伯耕作」</strong>を検索してください。報告書の【手順2】にある書類名（<strong>忘却誓約書</strong>）を物語ページの入力欄へ入れます。';
+      } else if (!state.unlockedPages.includes('p08')) {
+        hintBody.innerHTML = '<strong>【ヒント：12/24 23:15】</strong><br>報告書にあった未回収スライド番号<strong>「86-11」</strong>を検索してください。障害報告書にある枠に書かれた日付（<strong>11月20日</strong>）を物語ページの入力欄へ入れます。';
       } else if (!state.unlockedPages.includes('p09')) {
-        hintBody.innerHTML = '<strong>【物語を進めよう】</strong><br>物語進行の <strong>12/26 18:40</strong> の下部ボタンから、ユウキの新着メッセージ（19:05）を読んでください。';
-      } else if (!state.unlockedDocs.includes('doc06')) {
-        hintBody.innerHTML = '<strong>【調査ヒント】</strong><br>押入れの奥から見つかったテープの音声を復元するため、<strong>「11月20日」</strong>または<strong>「カセット」</strong>を検索してください。';
+        hintBody.innerHTML = '<strong>【ヒント：12/26 18:40】</strong><br>12/20 18:45 の観察日誌の最後のページを見返し、11月20日の出来事を録って封じた媒体（<strong>テープ</strong>／<strong>カセット</strong>）を入力欄へ入れてください。';
+      } else if (!state.unlockedPages.includes('p10')) {
+        hintBody.innerHTML = '<strong>【ヒント：12/26 19:05】</strong><br>検索窓で<strong>「11月20日」</strong>または<strong>「カセット」</strong>を調べ、録音テープの中で静子が言った場所（<strong>おうち</strong>）を物語ページの入力欄へ入れてください。';
       } else if (!state.slideBlackedOut) {
         hintBody.innerHTML = '<strong>【調査記録：完了？】</strong><br>……本当にこれで終わりだろうか。佐伯医師の報告書（DOC-04）に書かれていた「2つの処置」と、すでに開いてしまった「あの写真」をもう一度見返してみてほしい。';
       } else if (!state.trueEndReached) {
@@ -3171,28 +3384,21 @@
       const alreadyUnlocked = state.unlockedDocs.includes(entry.id);
       if (!alreadyUnlocked) state.unlockedDocs.push(entry.id);
       state.activeDoc = entry.id;
-
-      if (doc.isBadEnding) state.badEndReached = true;
-      if (doc.unlocksPage) unlockPage(doc.unlocksPage, true);
       saveState();
 
-      if (doc.isBadEnding && !alreadyUnlocked) {
-        playSound('dread');
+      if (entry.id === 'doc06' && !alreadyUnlocked) {
         playCassetteStart();
-        triggerVibrate([120, 60, 180]);
-        setTimeout(() => playNotification('urgent'), 1600);
         feedbackEl.className = 'search-feedback eerie';
-        feedbackEl.textContent = `CRITICAL: [${doc.code}] を復元しました。「物語進行（12/26 19:24）」に緊急メッセージが届いています。`;
+        feedbackEl.textContent = `復元完了: [${doc.code}] ${doc.title}`;
       } else if (entry.id === 'doc05' && !alreadyUnlocked) {
         playSound('hit');
         playTinnitus(1.8, 0.9);
         feedbackEl.className = 'search-feedback eerie';
-        feedbackEl.textContent = `WARNING: [${doc.code}] 未回収スライド原板を展開しました（物語進行が更新されました）。`;
+        feedbackEl.textContent = `WARNING: [${doc.code}] 未回収スライド原板を展開しました。`;
       } else if (!alreadyUnlocked) {
         playSound('hit');
-        const pNotice = doc.unlocksPage ? `（物語進行に「${PAGES[doc.unlocksPage].tabLabel}」が追加されました）` : '';
         feedbackEl.className = 'search-feedback hit';
-        feedbackEl.textContent = `資料ヒット: [${doc.code}] ${doc.title}${pNotice}`;
+        feedbackEl.textContent = `資料ヒット: [${doc.code}] ${doc.title}`;
       } else {
         playSound('click');
         if (entry.id === 'doc06') playCassetteStart();
@@ -3202,7 +3408,6 @@
 
       document.getElementById('search-results-box').classList.remove('open');
       syncMoodTheme();
-      renderStory();
       renderArchive();
       syncDroneAudio();
     }
