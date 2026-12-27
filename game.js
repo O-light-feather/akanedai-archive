@@ -20,7 +20,7 @@ function closeLightbox() {
 }
 
 // ===== 状態管理 =====
-const STORAGE_KEY = 'nobuyo_archive_v8';
+const STORAGE_KEY = 'nobuyo_archive_v9';
 function createDefaultState() {
   return {
     visualMode: null,
@@ -31,6 +31,7 @@ function createDefaultState() {
     pageSteps: {
       p01: 1, p02: 1, p03: 1,
       a01: 1, a02: 1, a03: 1, a04: 1,
+      b00a: 1, b00b: 1,
       b01: 1, b02: 1, b03: 1, b04: 1, b05: 1, b06: 1, b07: 1
     },
     unreadPages: [],
@@ -696,7 +697,7 @@ const INTERVIEW_SCRIPTS = {
     },
     q3: {
       label: '「日誌にあった久世静子ちゃんのこと」',
-      me: 'のぶよの日誌を読んだんです。静子ちゃんは仲間外れにされていたわけじゃないんですよね……あのとき、園で何が起きていたんですか？',
+      me: 'のぶよの日誌と園内の記録を読んだんです。静子ちゃんは仲間外れにされていたわけじゃないんですよね……あのとき、園で何が起きていたんですか？',
       replySpeaker: '長谷川 麻衣（電話口）',
       reply: '…………っ。やめてください、その名前を声に出さないで……！ あなた、まさかのぶよ先生にその名前を言ったりしてないですよね！？ 私、小学生になるまで家の鏡を全部布で隠してもらわないと眠れなかったんです……。もし詳しく知りたいなら、同じ組だった森田健太くんが何年か前にネットに何か書いてたって聞いたけど……私は見ませんでした。もう二度と電話しないでください。',
       ends: true
@@ -883,10 +884,10 @@ const PAGE_GATES = {
         answers: ['町営駐車場', 'ちょうえいちゅうしゃじょう', '駐車場', 'ちゅうしゃじょう', 'あかね台2丁目', 'あかね台二丁目', '赤根町あかね台2丁目']
       },
       {
-        nextPage: 'b01',
+        nextPage: 'b00a',
         reqDeadEnd: true,
         triggersTruth: true,
-        answers: ['大字深沢', '深沢', 'ふかさわ', 'おおあざふかさわ', '赤根町大字深沢', '大字深沢312', '赤根町大字深沢312', '赤根町大字深沢312番地', '廃村', '水没', 'おゆうぎ室', 'お遊戯室', 'おゆうぎしつ']
+        answers: ['大字深沢', '深沢', 'ふかさわ', 'おおあざふかさわ', '赤根町大字深沢', '大字深沢312', '赤根町大字深沢312', '赤根町大字深沢312番地', '廃村', '水没', 'おゆうぎ室', 'お遊戯室', 'おゆうぎしつ', '中庭', 'なかにわ']
       }
     ]
   },
@@ -920,6 +921,29 @@ const PAGE_GATES = {
       {
         nextPage: 'a04',
         answers: ['菓子缶', 'かしかん', 'お菓子の缶', 'おかしの缶', 'おかしかん', 'ブリキ缶', 'おせんべいの缶', 'せんべい缶', '缶']
+      }
+    ]
+  },
+  // 真相ルート：園内異常（b00a〜b00b） → 外部・全国調査（b01〜b05）
+  'b00a': {
+    kicker: 'RECORD LOCK // 園内の異常記録を照合',
+    question: '10月18日の中庭での異常事態で、静子が木の枝に左腕を掛けたあと、周囲の園児たちへ笑いながら問いかけた言葉は？（「これから、〇〇〇〇は？」の空欄）',
+    placeholder: '空欄の言葉を入力…',
+    routes: [
+      {
+        nextPage: 'b00b',
+        answers: ['木になる人', 'きになるひと', '木になる', 'きになる', '木', 'き']
+      }
+    ]
+  },
+  'b00b': {
+    kicker: 'RECORD LOCK // 別室の記録を照合',
+    question: '10月30日に別室で不調を訴えたこう君の症状について、後日医師が「それに近い状態」と説明した現象の名称は？',
+    placeholder: 'キーワードを入力…',
+    routes: [
+      {
+        nextPage: 'b01',
+        answers: ['幻肢痛', 'げんしつう', '尻尾', 'しっぽ']
       }
     ]
   },
@@ -981,7 +1005,7 @@ const PAGE_GATES = {
   }
 };
 
-// ===== 物語ページ定義（全14ページ・一人称調査スタイル・キーワード太字なし） =====
+// ===== 物語ページ定義（全16ページ・一人称調査スタイル・キーワード太字なし） =====
 const PAGES = {
   'p01': {
     id: 'p01',
@@ -1268,6 +1292,10 @@ const PAGES = {
               静子ちゃんの上履きが毎日泥と水でびしょ濡れになっている。誰かの悪戯かと思ったが違った。入園願書に書かれた住所「赤根町大字深沢312」は、昭和44年のダム建設で水没した廃村のはずだ。なのに彼女は毎日、その山奥の方向からひとりで歩いて通っている。下駄箱の名札も、子どもたちが「見たくない」と怯えて黒く塗りつぶしてしまった。
             </div>
             <div class="diary-entry">
+              <div class="diary-date">（10月中旬〜下旬のページ：数枚が乱暴に破り取られている）</div>
+              綴じ目の切れ端に、「10月18日 中庭」「鬼ごっこ」「彰子先生」「別室」といった文字のかけらだけがかすかに残っている。
+            </div>
+            <div class="diary-entry">
               <div class="diary-date">昭和61年 10月28日</div>
               お昼寝のあと、長谷川麻衣ちゃんがトイレの鏡の前で震えて動けなくなり、「静子ちゃんが鏡の奥からずっと覗いている」と泣き叫んだ。他の子たちも、クレヨンで静子ちゃんの顔を描くとき、みんな顔を真っ黒に塗りつぶすようになった。
             </div>
@@ -1300,7 +1328,65 @@ const PAGES = {
     ]
   },
 
-  // ===== 真相ルート（b01〜b07・一人称調査スタイル） =====
+  // ===== 真相ルート：園内の異常（b00a〜b00b） → 外部・全国調査（b01〜b07） =====
+  'b00a': {
+    id: 'b00a',
+    tabLabel: '12/21 09:30',
+    date: '2026年12月21日（月）09:30',
+    title: '破られた日誌の空白と、10月18日の中庭',
+    route: 'routeB',
+    steps: [
+      () => `
+        <p class="narration">
+          昨夜読んだのぶよの日誌の内容が頭から離れず、ほとんど眠れないまま朝を迎えた。
+        </p>
+        <p class="narration">
+          久世静子は孤立していたわけではない。水没したはずの廃村「大字深沢」の方向から毎日ひとりで通い、近づいた園児や大人たちに言いようのない恐怖を与えていた存在だった。
+        </p>
+        <p class="narration">
+          それにしても引っかかるのが、10月14日と10月28日のあいだ――数ページにわたって乱暴に破り取られていた箇所だ。綴じ目の切れ端には、「10月18日」「中庭」「鬼ごっこ」という断片が残っていた。
+        </p>
+        <p class="narration">
+          全国的な話へ広げる前に、まずあかね台保育園の中で何が起きていたのかを正確に掴む必要がある。町の旧施設アーカイブや職員記録の控えの中に、10月18日の中庭で起きた出来事が残っていないか、資料検索で調べてみることにした。
+        </p>
+      `
+    ]
+  },
+
+  'b00b': {
+    id: 'b00b',
+    tabLabel: '12/21 14:15',
+    date: '2026年12月21日（月）14:15',
+    title: '中庭の木と、彰子先生の職員控え',
+    route: 'routeB',
+    steps: [
+      () => {
+        const base = imgBase('courtyard_tree');
+        return `
+          <p class="narration">
+            10月18日の園庭での記録（DOC-01D）と、園児たちが室内へ引き上げたあとに職員が撮影した無人の現場写真を見て、私はしばらく画面から目を離せなかった。
+          </p>
+          <figure class="photo-figure ${!isMildMode() ? 'eerie-filter' : ''}">
+            <img class="normal-img" src="${base}.jpg" data-ext-idx="0" onerror="tryNextExt(this, '${base}')" onclick="openLightbox(this.src)" alt="無人の保育園の中庭の木の枝に、水色スモックの袖がついた左腕が掛かっている現場写真">
+            <figcaption class="photo-caption">
+              <span>昭和61年10月18日 午後・あかね台保育園 中庭（クリックで拡大）</span>
+              <span>※園児を保育室へ戻したあと、職員が記録用に撮影</span>
+            </figcaption>
+          </figure>
+          <p class="narration">
+            曇天の無人の園庭で、大きな木の低い枝に掛かっている小さな水色スモックの袖と左腕。そこには血の気も痛みもなく、まるで木彫りの人形の部品のように滑らかに外れていたという。そして何より恐ろしいのは、それを見た園児たちが怖がるどころか、「つぎは私を木にして」と無邪気に列を作って笑っていたことだ。
+          </p>
+          <p class="narration">
+            久世静子は、単に見た目が不気味な子どもなどではない。周囲の子どもたちの認識や、当たり前の身体感覚そのものを書き換えてしまう異質な存在だったのだ。
+          </p>
+          <p class="narration">
+            のぶよの日誌の切れ端には、もうひとつ「彰子先生」「別室」という言葉が残っていた。別のクラスの担任だった彰子先生が、10月の終わり頃に何か別の異常を記録していたはずだ。その控えもアーカイブから探し出してみることにした。
+          </p>
+        `;
+      }
+    ]
+  },
+
   'b01': {
     id: 'b01',
     tabLabel: '12/21 20:30',
@@ -1312,10 +1398,10 @@ const PAGES = {
         const base = imgBase('towel_mirror');
         return `
           <p class="narration">
-            視点を完全に切り替え、久世静子と1986年11月の異常事態について調べ始めた翌日の夜。前日の掃除のときに居間へ置き忘れた手袋を取りに、私はもう一度のぶよの家へ立ち寄った。
+            彰子先生の職員控え（DOC-01E）を読み終えたとき、背筋に冷たいものが走った。恐竜ごっこで静子が尻尾役を務めた数日後、胴体役だったこう君が存在しないはずの「尻尾」に強烈な幻肢痛を訴えたのだ。あかね台保育園の中では、すでに10月の段階で異常が深刻化していた。
           </p>
           <p class="narration">
-            のぶよ本人は普段どおり元気そうに見えた。――けれど、帰る前に洗面所を借りて扉を開けた瞬間、私は思わず立ちすくんだ。
+            その日の夜、昨日の掃除で居間へ置き忘れた手袋を取りに、私はもう一度のぶよの家へ立ち寄った。のぶよ本人は普段どおり元気そうに見えた。――けれど、帰る前に洗面所を借りて扉を開けた瞬間、私は思わず立ちすくんだ。
           </p>
           <figure class="photo-figure">
             <img class="normal-img" src="${base}.jpg" data-ext-idx="0" onerror="tryNextExt(this, '${base}')" onclick="openLightbox(this.src)" alt="鏡にバスタオルがガムテープで貼られたのぶよ宅の洗面所">
@@ -1328,7 +1414,7 @@ const PAGES = {
             「どうしたの、あれ」と控えめに尋ねても、のぶよは「なんとなく夜になると鏡が眩しくてねぇ」と笑うだけだった。40年前の記憶は消えているはずなのに、身体だけが無意識のうちに鏡を隠しているのだろうか。
           </p>
           <p class="narration">
-            自宅へ戻った私は、昨日アルバムのカバー裏に挟まっていた古いすみれ組の連絡網メモを机に広げた。日誌の中で「トイレの鏡の前で震えて動けなくなった」と記されていた元園児・長谷川麻衣さんの連絡先が残っている。失礼を承知で、番号を確かめて電話をかけてみることにした。
+            そして、この異常はあかね台保育園の中だけでは終わらなかったはずだ。11月19日のおゆうぎ室撮影のあと、世間で何が起きたのか――私は自宅へ戻り、1986年11月の新聞記録を調べるとともに、アルバム裏の連絡網に残っていた元園児・長谷川麻衣さんへ電話をかけてみることにした。
           </p>
           ${renderPhoneUI('mai', '長谷川 麻衣', '1986年当時、すみれ組に在籍していた元園児。のぶよの日誌には「トイレの鏡の前で震えて動けなくなった」とある。')}
         `;
@@ -1345,7 +1431,7 @@ const PAGES = {
     steps: [
       () => `
         <p class="narration">
-          昭和61年11月25日の新聞記事。全国で200人以上の園児が鏡を見て激しく怯えた騒動の、最初の大規模発症現場があかね台保育園だった。
+          昭和61年11月25日の新聞記事。全国14都府県で200人以上の園児が鏡を見て激しく怯えた騒動の、最初の大規模発症現場があかね台保育園だった。園内で起きていた異常が、11月19日の撮影を境に全国へ飛び火したのだ。
         </p>
         <p class="narration">
           長谷川麻衣さんが通話の最後に漏らした同級生・森田健太さんの名前。連絡網の控えから当時の実家へ問い合わせたところ、現在は独立しているという本人の連絡先をなんとか教えてもらうことができた。夜の10時過ぎ、少し緊張しながら番号を押す。
@@ -1431,7 +1517,7 @@ const PAGES = {
     id: 'b06',
     tabLabel: '12/26 19:24',
     date: '2026年12月26日（土）19:24',
-    title: '私たちはその記憶に触れてはいけなかった',
+    title: '私はその記憶に触れてはいけなかった',
     route: 'danger',
     steps: [
       () => {
@@ -1546,7 +1632,7 @@ const PAGES = {
   }
 };
 
-// ===== 公開資料・Web検索アーカイブ（主要9件＋補足6件・キーワード太字なし） =====
+// ===== 公開資料・Web検索アーカイブ（主要11件＋補足6件・キーワード太字なし） =====
 const DOCUMENTS = {
   'doc00': {
     code: 'DOC-00',
@@ -1643,6 +1729,71 @@ const DOCUMENTS = {
     `
   },
 
+  'doc01d': {
+    code: 'DOC-01D',
+    type: 'main',
+    title: 'あかね台保育園 職員業務日誌控え（1986年10月18日・園庭での異常事態）',
+    source: 'STAFF-LOG: AKANE-1986-1018',
+    render: () => {
+      const base = imgBase('courtyard_tree');
+      return `
+        <figure class="photo-figure ${!isMildMode() ? 'eerie-filter' : ''}">
+          <img class="normal-img" src="${base}.jpg" data-ext-idx="0" onerror="tryNextExt(this, '${base}')" onclick="openLightbox(this.src)" alt="無人の保育園の中庭の木の枝に掛かった小さな左腕とスモックの袖">
+          <figcaption class="photo-caption">
+            <span>【添付写真】昭和61年10月18日 15:10頃 中庭にて職員撮影（クリックで拡大）</span>
+            <span>※園児を全員保育室へ戻したあとに現場を記録</span>
+          </figcaption>
+        </figure>
+        <div class="diary-sheet">
+          <div class="diary-entry">
+            <div class="diary-date">昭和61年 10月18日 園庭での異常事態（園長提出用・未公開控え）</div>
+            鬼ごっこの最中、久世静子が中庭の大きな木の下で立ち止まった。<br><br>
+            そして次の瞬間、まるで着せ替え人形の部品でも扱うかのように、自分の左腕を肩のあたりから音もなくすっと外し、頭上の木の枝にそっと掛けた。周囲の園児たちを振り返り、嬉しそうに笑いながらこう言った。<br><br>
+            「これから、木になる人は？」<br><br>
+            あまりにも現実感のない光景に、子どもたちは一瞬だけ黙り込んだ。けれど、すぐさま数人の園児が笑いながら自分の肩や袖口を引っ張り始め、うまく外れないと分かると、「つぎは私を木にして」「ぼくも枝にかけて」と、楽しそうに静子の前へ一列に並び始めたのだ。<br><br>
+            何より理解できなかったのは、外れた静子の肩口だった。そこには痛みも乱れもなく、最初から木彫りの人形のつなぎ目のように、つるりと滑らかだった。静子は笑っていた。園児たちも、まるで新しい遊びを教わったばかりのように無邪気に笑っていた。<br><br>
+            異変に気づいた高柳・彰子ほか職員たちが慌てて間に入り、園児たちを部屋へ戻そうとしたが、子どもたちは「まだ順番が来ていない」と不満そうに木のほうを振り返り続けていた。<br><br>
+            目の前で起きたことが理解できない。理解できないのに、子どもたちだけはそれを当たり前の遊びとして受け入れている。
+          </div>
+        </div>
+      `;
+    }
+  },
+
+  'doc01e': {
+    code: 'DOC-01E',
+    type: 'main',
+    title: '元職員・彰子 業務メモ控え（1986年10月25日・30日 自由時間と別室の記録）',
+    source: 'STAFF-MEMO: AKANE-AKIKO-1986-1030',
+    render: () => {
+      const base = imgBase('rest_room_tail');
+      return `
+        <figure class="photo-figure ${!isMildMode() ? 'eerie-filter' : ''}">
+          <img class="normal-img" src="${base}.jpg" data-ext-idx="0" onerror="tryNextExt(this, '${base}')" onclick="openLightbox(this.src)" alt="無人の別室に倒れた小さな椅子と動物のお面、恐竜と黒い尻尾のクレヨン画">
+          <figcaption class="photo-caption">
+            <span>【添付写真】昭和61年10月30日 14:40頃 別室にて撮影（クリックで拡大）</span>
+            <span>※こう君が病院へ向かったあと、室内を記録</span>
+          </figcaption>
+        </figure>
+        <div class="diary-sheet">
+          <div class="diary-entry">
+            <div class="diary-date">昭和61年 10月25日 自由時間での遊び</div>
+            保育園では以前から、一部の男児たちの間で動物ごっこが流行していた。牛や鳥など、それぞれ好きな動物になりきって遊ぶもので、普段は微笑ましい光景だった。<br><br>
+            この日、珍しく久世静子も遊びに加わっていた。中でも目についたのは恐竜ごっこで、大きな恐竜を再現するため、複数人で胴体や尻尾、翼などを分担していた。久世静子は、こう君がブラキオサウルスの胴体を担当しているとき、その尻尾役をやっていた。特に変わった様子もなく、二人とも楽しそうに遊んでいた。
+          </div>
+          <div class="diary-entry">
+            <div class="diary-date">昭和61年 10月30日 遊びの中断と、不可解な訴え</div>
+            動物ごっこは日を追うごとに熱を帯び、部屋中を激しく走り回って大声を上げるなど、収拾がつかなくなっていた。危ないと判断した私は遊びを中断させ、特に興奮状態にあったこう君、久世静子、昌君らを一時的に別室で落ち着かせることにした。<br><br>
+            ところが、その約20分後だった。椅子に座っていたこう君が、突然うつむいて腰の後ろを両手で強く押さえ、「痛い、痛い」と震えながら訴え始めた。どこかにぶつけた様子もなく、持病があるわけでもない。慌ててどこが痛むのか尋ねると、こう君は涙を浮かべて答えた。<br><br>
+            「尻尾が痛い。さっきからずっと引っ張られてる」<br><br>
+            意味が分からなかった。けれど、こう君はあまりの痛みに立ち上がることもできず、保護者に連絡のうえ念のため病院を受診してもらうことになった。<br><br>
+            後日、医師に確認したところ、検査上の異常は一切なく、強いて言えば「幻肢痛（失った手足に痛みを感じる現象）」に近い状態だとの説明を受けた。しかし、そもそも人間には尻尾など存在しない。存在しないはずの身体の一部に、これほど鮮明な痛みを感じることなどあり得るのだろうか。
+          </div>
+        </div>
+      `;
+    }
+  },
+
   'doc02': {
     code: 'DOC-02',
     type: 'main',
@@ -1729,7 +1880,7 @@ const DOCUMENTS = {
             </tr>
             <tr>
               <td>認知的反応</td>
-              <td>被験体K（久世静子）の顔面を鮮明に記憶・想起し続けている者ほど、暗所や鏡面において「被験体Kがこちらを覗き込んでいる」という視覚異常が急速に悪化する。</td>
+              <td>被験体K（久世静子）の顔面を鮮明に記憶・想起し続けている者ほど、暗所や鏡面において「被験体Kがこちらを覗き込んでいる」という視覚異常が急速に悪化する。また、発端となった園内では10月時点で、身体認知そのものが書き換わる異常事例も複数確認されている。</td>
             </tr>
             <tr>
               <td>緊急封じ込め処置<br>（必須2段階）</td>
@@ -2008,9 +2159,23 @@ const SEARCH_INDEX = [
     desc: 'あかね台保育園 保護者会連絡ノート抜粋（1986年10月）'
   },
   {
+    id: 'doc01d',
+    reqPage: 'b00a',
+    reqDocs: [],
+    keywords: ['中庭', 'なかにわ', '10月18日', '十月十八日', '鬼ごっこ', 'おにごっこ', '木になる', '園庭', '腕', '左腕', '異常事態'],
+    desc: 'あかね台保育園 職員業務日誌控え（1986年10月18日・園庭での異常事態）'
+  },
+  {
+    id: 'doc01e',
+    reqPage: 'b00b',
+    reqDocs: ['doc01d'],
+    keywords: ['彰子', 'しょうこ', '彰子先生', '別室', 'べっしつ', '動物ごっこ', '恐竜ごっこ', '恐竜', 'ブラキオサウルス', '尻尾', 'しっぽ', 'こう君', '幻肢痛', '10月25日', '10月30日'],
+    desc: '元職員・彰子 業務メモ控え（1986年10月25日・30日 自由時間と別室の記録）'
+  },
+  {
     id: 'doc02',
-    reqPage: 'a04',
-    reqDocs: ['doc01'],
+    reqPage: 'b01',
+    reqDocs: ['doc01e'],
     keywords: ['久世静子', 'くぜしずこ', '静子', 'しずこ', '1986年11月', '昭和61年11月', '集団ヒステリー', 'ヒステリー', '事件', '新聞'],
     desc: '昭和61年11月25日 中央毎日新聞「幼児の集団ヒステリー200人超」'
   },
@@ -2343,9 +2508,9 @@ function renderArchive() {
   const view = document.getElementById('archive-scroll');
   shelf.innerHTML = '';
 
-  const mainIds = ['doc00', 'doc01', 'doc01b', 'doc01c', 'doc02', 'doc03', 'doc04', 'doc05', 'doc06'];
+  const mainIds = ['doc00', 'doc01', 'doc01b', 'doc01c', 'doc01d', 'doc01e', 'doc02', 'doc03', 'doc04', 'doc05', 'doc06'];
   const subIds = ['sub01', 'sub02', 'sub03', 'sub04', 'sub05', 'sub06'];
-  document.getElementById('main-pill').textContent = `主要資料: ${mainIds.filter(id => state.unlockedDocs.includes(id)).length} / 9`;
+  document.getElementById('main-pill').textContent = `主要資料: ${mainIds.filter(id => state.unlockedDocs.includes(id)).length} / 11`;
   document.getElementById('sub-pill').textContent = `補足: ${subIds.filter(id => state.unlockedDocs.includes(id)).length} / 6`;
 
   const bTrue = document.getElementById('badge-true');
@@ -2418,7 +2583,11 @@ function updateHint() {
   } else if (!state.deadEndReached) {
     hintBody.innerHTML = '<strong>【ヒント：12/20 18:45】</strong><br>「菓子缶の中身を開いてみる」を押して、観察日誌を最後まで読んでください。';
   } else if (!state.truthBranchUnlocked) {
-    hintBody.innerHTML = '<strong>【ヒント：行き止まり】</strong><br>観察日誌に記されていた「場所」（<strong>大字深沢</strong> または <strong>おゆうぎ室</strong>）を、これまでの記録のどこかへ入力できないか見直してみてください。';
+    hintBody.innerHTML = '<strong>【ヒント：行き止まり】</strong><br>観察日誌に記されていた「場所」（<strong>大字深沢</strong>・<strong>中庭</strong>・<strong>おゆうぎ室</strong> のいずれか）を、これまでの記録のどこかへ入力できないか見直してみてください。';
+  } else if (!state.unlockedPages.includes('b00b')) {
+    hintBody.innerHTML = '<strong>【ヒント：12/21 09:30】</strong><br>検索窓で<strong>「10月18日」</strong>または<strong>「中庭」</strong>を調べ、静子が周囲の園児へ問いかけた言葉（<strong>木になる人</strong>）を入力欄へ入れてください。';
+  } else if (!state.unlockedPages.includes('b01')) {
+    hintBody.innerHTML = '<strong>【ヒント：12/21 14:15】</strong><br>検索窓で<strong>「彰子」</strong>または<strong>「別室」</strong>を調べ、医師がこう君の症状に近いと説明した現象（<strong>幻肢痛</strong>）を入力欄へ入れてください。';
   } else if (!state.unlockedPages.includes('b02')) {
     hintBody.innerHTML = '<strong>【ヒント：12/21 20:30】</strong><br>検索窓で<strong>「久世静子」</strong>または<strong>「1986年11月」</strong>を調べ、新聞の現象名（<strong>幼児集団ヒステリー</strong>）を入力欄へ入れてください。長谷川さんへの電話も確認しましょう。';
   } else if (!state.unlockedPages.includes('b03')) {
@@ -2743,6 +2912,10 @@ function openDocument(entry, feedbackEl) {
     playSound('hit');
     feedbackEl.className = 'search-feedback eerie';
     feedbackEl.textContent = `WARNING: [${doc.code}] 未回収スライド原板を展開しました。`;
+  } else if ((entry.id === 'doc01d' || entry.id === 'doc01e') && !alreadyUnlocked) {
+    playSound('eerie');
+    feedbackEl.className = 'search-feedback eerie';
+    feedbackEl.textContent = `非公開控えヒット: [${doc.code}] ${doc.title}`;
   } else if (!alreadyUnlocked) {
     playSound('hit');
     feedbackEl.className = 'search-feedback hit';
