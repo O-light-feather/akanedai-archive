@@ -20,7 +20,7 @@ function closeLightbox() {
 }
 
 // ===== 状態管理 =====
-const STORAGE_KEY = 'nobuyo_archive_v9';
+const STORAGE_KEY = 'nobuyo_archive_v10';
 function createDefaultState() {
   return {
     visualMode: null,
@@ -42,6 +42,7 @@ function createDefaultState() {
     },
     unlockedDocs: [],
     activeDoc: null,
+    searchHistory: [],
     deadEndReached: false,
     truthBranchUnlocked: false,
     badEndReached: false,
@@ -62,6 +63,7 @@ function loadState() {
         const def = createDefaultState();
         state = { ...def, ...parsed };
         state.pageSteps = { ...def.pageSteps, ...(parsed.pageSteps || {}) };
+        state.searchHistory = Array.isArray(parsed.searchHistory) ? parsed.searchHistory : [];
         state.interviews = {
           shop: { ...def.interviews.shop, ...(parsed.interviews?.shop || {}) },
           mai: { ...def.interviews.mai, ...(parsed.interviews?.mai || {}) },
@@ -672,7 +674,7 @@ const INTERVIEW_SCRIPTS = {
       label: '「当時の園内の雰囲気って、どんな感じだったんですか？」',
       me: '昭和61年の秋頃に急に休園して閉園になったと聞いたんですが、当時の保育室や園内の様子で何か覚えていることはありますか？',
       replySpeaker: '文具店の店主（70代）',
-      reply: '……そうねえ、その年の秋に町報のカメラマンが園内の記録写真を撮りに行ったとき、「すみれ組だけ机の配置がおかしい」「1人だけ窓際に席が離されていた」なんて首を傾げてたよ。保護者会の連絡ノートにもそのことが書かれていたとかで、近所でも少し心配されてたねえ……。'
+      reply: '……そうねえ、その年の秋に町報のカメラマンが園内の記録写真を撮りに行ったとき、「すみれ組だけ机の配置がおかしい」「1人だけ遠くに席が離されていた」なんて首を傾げてたよ。保護者会の連絡ノートにもそのことが書かれていたとかで、近所でも少し心配されてたねえ……。'
     },
     q3: {
       label: '「転園してきた久世静子ちゃんのこと、ご存知ですか？」',
@@ -850,7 +852,7 @@ function renderPhoneUI(target, personLabel, subNote) {
   `;
 }
 
-// ===== 全ページ常時再入力可能ゲート（p03のみ、行き止まり到達後に別キーワードで真相ルートへ分岐） =====
+// ===== 全ページ常時再入力可能ゲート（問題文にネタバレ・検索ヒット語を含めない設計） =====
 const PAGE_GATES = {
   'p01': {
     kicker: 'RECORD LOCK // 次の記録へ進む',
@@ -865,7 +867,7 @@ const PAGE_GATES = {
   },
   'p02': {
     kicker: 'RECORD LOCK // 検索アーカイブの練習',
-    question: '昭和61年春の「あかね町だより」によると、赤根商店街で毎年4月に開かれていた催しの名前は？',
+    question: '昭和61年春の広報紙に載っていた、毎年4月に開かれていた催しの名前は？',
     placeholder: 'キーワードを入力…',
     routes: [
       {
@@ -893,7 +895,7 @@ const PAGE_GATES = {
   },
   'a01': {
     kicker: 'RECORD LOCK // 園内環境の記録を照合',
-    question: '昭和61年秋の保育室の記録写真で、1つだけ離された机は部屋のどこに置かれていた？',
+    question: '昭和61年秋、クラスの中で1人だけ離されていた席は部屋のどこにあった？',
     placeholder: '例：〇〇際 / 〇〇側',
     routes: [
       {
@@ -903,8 +905,8 @@ const PAGE_GATES = {
     ]
   },
   'a02': {
-    kicker: 'RECORD LOCK // 保護者会の記録を照合',
-    question: '昭和61年10月の保護者会連絡ノートで、教室の席と並んで気がかりだと記されていた玄関の設備は？',
+    kicker: 'RECORD LOCK // 10月の記録を照合',
+    question: '10月の親たちの記録で、教室の席と並んで気がかりだと記されていた箇所は？',
     placeholder: 'キーワードを入力…',
     routes: [
       {
@@ -915,7 +917,7 @@ const PAGE_GATES = {
   },
   'a03': {
     kicker: 'RECORD LOCK // 当時の私物を探す',
-    question: '文具店の店主が語った、信代が当時の私物を押入れの奥に封じたと呟いていたものは？',
+    question: '信代が当時の私物を押入れの奥に封じたと呟いていたものは？',
     placeholder: 'キーワードを入力…',
     routes: [
       {
@@ -927,7 +929,7 @@ const PAGE_GATES = {
   // 真相ルート：園内異常（b00a〜b00b） → 外部・全国調査（b01〜b05）
   'b00a': {
     kicker: 'RECORD LOCK // 園内の異常記録を照合',
-    question: '10月18日の中庭での異常事態で、静子が木の枝に左腕を掛けたあと、周囲の園児たちへ笑いながら問いかけた言葉は？（「これから、〇〇〇〇は？」の空欄）',
+    question: '破り取られていた日誌の空白日に起きた出来事で、彼女が周囲の園児たちへ問いかけた言葉（「これから、〇〇〇〇は？」の空欄）は？',
     placeholder: '空欄の言葉を入力…',
     routes: [
       {
@@ -937,8 +939,8 @@ const PAGE_GATES = {
     ]
   },
   'b00b': {
-    kicker: 'RECORD LOCK // 別室の記録を照合',
-    question: '10月30日に別室で不調を訴えたこう君の症状について、後日医師が「それに近い状態」と説明した現象の名称は？',
+    kicker: 'RECORD LOCK // 別の職員控えを照合',
+    question: '別の担任が残していた10月下旬の控えの中で、後日「それに近い状態」と説明された現象の名称は？',
     placeholder: 'キーワードを入力…',
     routes: [
       {
@@ -948,8 +950,8 @@ const PAGE_GATES = {
     ]
   },
   'b01': {
-    kicker: 'RECORD LOCK // 1986年11月の新聞記録を照合',
-    question: '昭和61年11月25日の新聞記事で、全国200人超の園児に相次いだと報じられた現象の名称は？',
+    kicker: 'RECORD LOCK // 11月下旬の記録を照合',
+    question: '11月下旬に全国で報じられた、園児たちの異常反応につけられた現象の名称は？',
     placeholder: 'キーワードを入力…',
     routes: [
       {
@@ -960,7 +962,7 @@ const PAGE_GATES = {
   },
   'b02': {
     kicker: 'RECORD LOCK // 拡散媒体を照合',
-    question: '1986年11月19日のおゆうぎ室の写真が掲載された、全国保育連盟の広報誌の名前は？',
+    question: '当時の同級生による投稿に記されていた、写真が掲載された冊子の名前は？',
     placeholder: 'キーワードを入力…',
     routes: [
       {
@@ -971,7 +973,7 @@ const PAGE_GATES = {
   },
   'b03': {
     kicker: 'RECORD LOCK // 封じ込め手順を照合',
-    question: '佐伯耕作の非公開報告書で、【手順2：認知遮断】として同意・実行が記された書類の名称は？',
+    question: '東京の研究班がまとめた記録で、【手順2】として同意・実行が記された書類の名称は？',
     placeholder: 'キーワードを入力…',
     routes: [
       {
@@ -981,8 +983,8 @@ const PAGE_GATES = {
     ]
   },
   'b04': {
-    kicker: 'RECORD LOCK // 未回収原板の記録を照合',
-    question: '県教育センターの障害報告書にある、スライドのプラスチック枠に赤いマジックで書かれていた日付は？',
+    kicker: 'RECORD LOCK // 未回収媒体の記録を照合',
+    question: '誤公開キャッシュに添付された障害報告の中で、紛失していた媒体の枠に記されていた日付は？',
     placeholder: '例：〇月〇日',
     routes: [
       {
@@ -992,8 +994,8 @@ const PAGE_GATES = {
     ]
   },
   'b05': {
-    kicker: 'RECORD LOCK // 最後の録音を照合する',
-    question: '11月20日の録音テープで、ガラス戸の向こうから静子が口だけ動かして言った言葉――「つぎは せんせいの 〇〇〇 に いくね」の空欄は？',
+    kicker: 'RECORD LOCK // 最後の音声記録を照合する',
+    question: '書き起こした音声記録の終盤で、彼女が告げた言葉――「つぎは せんせいの 〇〇〇 に いくね」の空欄は？',
     placeholder: '空欄の言葉を入力…',
     routes: [
       {
@@ -1320,7 +1322,7 @@ const PAGES = {
               机が離されていたのも、下駄箱の名札が塗りつぶされていたのも、アルバムの顔が真っ黒だったのも――すべては周囲が彼女を恐れ、距離を置かざるを得なかった結果だった。
             </p>
             <p>
-              私の立てた仮説はここで完全に崩れた。この先へ進む記録は、ここにはもう残っていない。
+              「保育園の跡地」という場所から辿った仮説は、ここで完全に崩れた。……最初から見直すとしたら、調査の起点にするべき「場所」そのものが間違っていたのかもしれない。
             </p>
           </div>
         `;
@@ -1347,7 +1349,7 @@ const PAGES = {
           それにしても引っかかるのが、10月14日と10月28日のあいだ――数ページにわたって乱暴に破り取られていた箇所だ。綴じ目の切れ端には、「10月18日」「中庭」「鬼ごっこ」という断片が残っていた。
         </p>
         <p class="narration">
-          全国的な話へ広げる前に、まずあかね台保育園の中で何が起きていたのかを正確に掴む必要がある。町の旧施設アーカイブや職員記録の控えの中に、10月18日の中庭で起きた出来事が残っていないか、資料検索で調べてみることにした。
+          まずは、あかね台保育園の中で何が起きていたのかを正確に掴む必要がある。町の旧施設アーカイブや職員記録の控えの中に、10月18日の中庭で起きた出来事が残っていないか、資料検索で調べてみることにした。
         </p>
       `
     ]
@@ -1414,7 +1416,7 @@ const PAGES = {
             「どうしたの、あれ」と控えめに尋ねても、のぶよは「なんとなく夜になると鏡が眩しくてねぇ」と笑うだけだった。40年前の記憶は消えているはずなのに、身体だけが無意識のうちに鏡を隠しているのだろうか。
           </p>
           <p class="narration">
-            そして、この異常はあかね台保育園の中だけでは終わらなかったはずだ。11月19日のおゆうぎ室撮影のあと、世間で何が起きたのか――私は自宅へ戻り、1986年11月の新聞記録を調べるとともに、アルバム裏の連絡網に残っていた元園児・長谷川麻衣さんへ電話をかけてみることにした。
+            そして、この異常はあかね台保育園の中だけでは終わらなかったはずだ。11月19日のおゆうぎ室撮影のあと、世間で何が起きたのか――私は自宅へ戻り、1986年11月の記録を調べるとともに、アルバム裏の連絡網に残っていた元園児・長谷川麻衣さんへ電話をかけてみることにした。
           </p>
           ${renderPhoneUI('mai', '長谷川 麻衣', '1986年当時、すみれ組に在籍していた元園児。のぶよの日誌には「トイレの鏡の前で震えて動けなくなった」とある。')}
         `;
@@ -1450,7 +1452,7 @@ const PAGES = {
     steps: [
       () => `
         <p class="narration">
-          森田さんの話に出てきた小児精神科医の非公開報告書を読み終えたとき、部屋の暖房がついているはずなのに、指先が氷のように冷たくなっていた。
+          森田さんの話に出てきた小児精神科医・佐伯耕作の非公開報告書を読み終えたとき、部屋の暖房がついているはずなのに、指先が氷のように冷たくなっていた。
         </p>
         <p class="narration">
           これは単なる噂や錯覚ではない。あるいは、それよりずっとたちの悪い「顔を鮮明に記憶した人間の認知を侵食する異常」だった。のぶよは40年前、自分を守るためにアルバムの顔を黒く塗りつぶし、記憶ごと封印したのだ。
@@ -1459,7 +1461,7 @@ const PAGES = {
           昼間、念のため様子を見にのぶよの家の前を通ったとき、居間のカーテンが昼間からぴったりと閉め切られているのが気になっていた。これ以上首を突っ込むべきではないのかもしれない――そう思いながらも、報告書の最後の行が頭から離れない。
         </p>
         <p class="narration">
-          「研修スライド原板が1枚だけ、県教育センターの地下倉庫から紛失したまま未回収」。もし40年経った今、誰かがそれをデジタル化したりしていたら――。私は震える指で再び画面に向き直った。
+          「研修スライド原板『86-11』が1枚だけ、県教育センターの地下倉庫から紛失したまま未回収」。もし40年経った今、誰かがそれをデジタル化したりしていたら――。私は震える指で再び画面に向き直った。
         </p>
       `
     ]
@@ -2128,13 +2130,13 @@ const DOCUMENTS = {
   }
 };
 
-// ===== 検索インデックス =====
+// ===== 検索インデックス（物語本文・聞き込み・電話・資料本文の語句のみ登録／問題文の語句とは非重複） =====
 const SEARCH_INDEX = [
   {
     id: 'doc00',
     reqPage: 'p02',
     reqDocs: [],
-    keywords: ['赤根商店街', 'あかね町だより', '町報', '広報', '商店街', 'さくら市', '桜', '春祭り', 'エプロン', 'バッジ'],
+    keywords: ['赤根商店街', 'あかね町だより', '町報', '商店街', 'さくら市', '桜', '春祭り', 'エプロン', 'バッジ'],
     desc: '広報「あかね町だより」昭和61年4月号（赤根商店街 特集）'
   },
   {
@@ -2148,21 +2150,21 @@ const SEARCH_INDEX = [
     id: 'doc01b',
     reqPage: 'a01',
     reqDocs: ['doc01'],
-    keywords: ['保育室', '机', '席', '配置', 'カメラマン', '園内', '記録写真', '環境'],
+    keywords: ['保育室', '机', '配置', 'カメラマン', '園内', '記録写真', '環境'],
     desc: '赤根町報・未掲載アーカイブ（1986年10月 すみれ組保育室）'
   },
   {
     id: 'doc01c',
     reqPage: 'a02',
     reqDocs: ['doc01b'],
-    keywords: ['保護者会', '保護者', '連絡ノート', '連絡帳', 'ノート', '役員', '下駄箱'],
+    keywords: ['保護者会', '連絡ノート', '連絡帳', 'ノート', '役員', '下駄箱'],
     desc: 'あかね台保育園 保護者会連絡ノート抜粋（1986年10月）'
   },
   {
     id: 'doc01d',
     reqPage: 'b00a',
     reqDocs: [],
-    keywords: ['中庭', 'なかにわ', '10月18日', '十月十八日', '鬼ごっこ', 'おにごっこ', '木になる', '園庭', '腕', '左腕', '異常事態'],
+    keywords: ['中庭', 'なかにわ', '10月18日', '十月十八日', '鬼ごっこ', 'おにごっこ'],
     desc: 'あかね台保育園 職員業務日誌控え（1986年10月18日・園庭での異常事態）'
   },
   {
@@ -2176,35 +2178,35 @@ const SEARCH_INDEX = [
     id: 'doc02',
     reqPage: 'b01',
     reqDocs: ['doc01e'],
-    keywords: ['久世静子', 'くぜしずこ', '静子', 'しずこ', '1986年11月', '昭和61年11月', '集団ヒステリー', 'ヒステリー', '事件', '新聞'],
+    keywords: ['久世静子', 'くぜしずこ', '静子', 'しずこ', '1986年11月', '昭和61年11月', '集団ヒステリー', '幼児集団ヒステリー', 'ヒステリー', '騒動'],
     desc: '昭和61年11月25日 中央毎日新聞「幼児の集団ヒステリー200人超」'
   },
   {
     id: 'doc03',
     reqPage: 'b01',
     reqDocs: ['doc02'],
-    keywords: ['森田健太', 'もりたけんた', '森田', '11月19日', '十一月十九日', 'おゆうぎ室', 'お遊戯室', '元園児'],
+    keywords: ['森田健太', 'もりたけんた', '森田', '11月19日', '十一月十九日', 'おゆうぎ室', 'お遊戯室'],
     desc: '元すみれ組園児・森田健太のSNS投稿キャッシュ（2024年）'
   },
   {
     id: 'doc04',
     reqPage: 'b02',
     reqDocs: ['doc03'],
-    keywords: ['佐伯耕作', 'さえきこうさく', '佐伯', '報告書', '非公開報告書', '厚生省', '医師', '顔隠し', '研究班'],
+    keywords: ['佐伯耕作', 'さえきこうさく', '佐伯', '小児精神科', '非公開報告書', '厚生省', '顔隠し'],
     desc: '小児精神科医・佐伯耕作による昭和61年非公開調査報告書'
   },
   {
     id: 'doc05',
     reqPage: 'b03',
     reqDocs: ['doc04'],
-    keywords: ['86-11', '8611', '研修スライド', 'スライド', '原板', '教育センター', '未回収', 'デジタル'],
+    keywords: ['86-11', '8611', '研修スライド', 'スライド', '県教育センター', '教育センター'],
     desc: '県教育センター 誤公開キャッシュ（スライド原板 86-11）'
   },
   {
     id: 'doc06',
     reqPage: 'b05',
     reqDocs: ['doc05'],
-    keywords: ['11月20日', '十一月二十日', 'カセット', 'テープ', '録音', '忘却誓約書', '誓約書', 'しずこちゃん'],
+    keywords: ['11月20日', '十一月二十日', 'マイクロカセット', 'カセット', 'テープ'],
     desc: '1986/11/20 押入れのマイクロカセット音声書き起こし'
   },
   {
@@ -2267,6 +2269,72 @@ function normalize(str) {
     .replace(/[\s ・\-_「」『』()（）]/g, '')
     .replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
     .toLowerCase();
+}
+
+// ===== 検索履歴の記録・表示 =====
+function recordSearchHistory(rawQuery, status, resultLabel) {
+  const norm = normalize(rawQuery);
+  if (!norm) return;
+  state.searchHistory = state.searchHistory.filter(item => item.norm !== norm);
+  state.searchHistory.unshift({
+    query: rawQuery,
+    norm,
+    status,
+    resultLabel
+  });
+  if (state.searchHistory.length > 30) {
+    state.searchHistory = state.searchHistory.slice(0, 30);
+  }
+  saveState();
+  renderSearchHistory();
+}
+
+function renderSearchHistory() {
+  const listEl = document.getElementById('sh-list');
+  if (!listEl) return;
+  listEl.innerHTML = '';
+
+  if (!state.searchHistory || state.searchHistory.length === 0) {
+    listEl.innerHTML = '<div style="font-size:0.76rem; color:var(--text-dim); padding:6px 4px;">まだ検索履歴はありません。</div>';
+    return;
+  }
+
+  state.searchHistory.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'sh-item';
+    const wordSpan = document.createElement('span');
+    wordSpan.className = 'sh-word';
+    wordSpan.textContent = item.query;
+
+    const badgeSpan = document.createElement('span');
+    badgeSpan.className = `sh-badge ${item.status}`;
+    badgeSpan.textContent = item.resultLabel;
+
+    row.appendChild(wordSpan);
+    row.appendChild(badgeSpan);
+    row.addEventListener('click', () => {
+      const inputEl = document.getElementById('search-input');
+      if (inputEl) inputEl.value = item.query;
+      executeSearch(item.query);
+    });
+    listEl.appendChild(row);
+  });
+}
+
+function openSearchHistory() {
+  const box = document.getElementById('search-history-box');
+  if (!box) return;
+  if (!state.searchHistory || state.searchHistory.length === 0) {
+    box.classList.remove('open');
+    return;
+  }
+  renderSearchHistory();
+  box.classList.add('open');
+}
+
+function closeSearchHistory() {
+  const box = document.getElementById('search-history-box');
+  if (box) box.classList.remove('open');
 }
 
 function syncMoodTheme() {
@@ -2583,13 +2651,13 @@ function updateHint() {
   } else if (!state.deadEndReached) {
     hintBody.innerHTML = '<strong>【ヒント：12/20 18:45】</strong><br>「菓子缶の中身を開いてみる」を押して、観察日誌を最後まで読んでください。';
   } else if (!state.truthBranchUnlocked) {
-    hintBody.innerHTML = '<strong>【ヒント：行き止まり】</strong><br>観察日誌に記されていた「場所」（<strong>大字深沢</strong>・<strong>中庭</strong>・<strong>おゆうぎ室</strong> のいずれか）を、これまでの記録のどこかへ入力できないか見直してみてください。';
+    hintBody.innerHTML = '<strong>【ヒント：行き止まり】</strong><br>観察日誌に記されていた「場所」（<strong>大字深沢</strong>・<strong>中庭</strong>・<strong>おゆうぎ室</strong> のいずれか）を、最初の情報整理の入力欄へ入れ直してみてください。';
   } else if (!state.unlockedPages.includes('b00b')) {
-    hintBody.innerHTML = '<strong>【ヒント：12/21 09:30】</strong><br>検索窓で<strong>「10月18日」</strong>または<strong>「中庭」</strong>を調べ、静子が周囲の園児へ問いかけた言葉（<strong>木になる人</strong>）を入力欄へ入れてください。';
+    hintBody.innerHTML = '<strong>【ヒント：12/21 09:30】</strong><br>検索窓で<strong>「10月18日」</strong>・<strong>「中庭」</strong>・<strong>「鬼ごっこ」</strong>のいずれかを調べ、問いかけた言葉（<strong>木になる人</strong>）を入力欄へ入れてください。';
   } else if (!state.unlockedPages.includes('b01')) {
-    hintBody.innerHTML = '<strong>【ヒント：12/21 14:15】</strong><br>検索窓で<strong>「彰子」</strong>または<strong>「別室」</strong>を調べ、医師がこう君の症状に近いと説明した現象（<strong>幻肢痛</strong>）を入力欄へ入れてください。';
+    hintBody.innerHTML = '<strong>【ヒント：12/21 14:15】</strong><br>検索窓で<strong>「彰子」</strong>または<strong>「別室」</strong>を調べ、説明された現象の名称（<strong>幻肢痛</strong>）を入力欄へ入れてください。';
   } else if (!state.unlockedPages.includes('b02')) {
-    hintBody.innerHTML = '<strong>【ヒント：12/21 20:30】</strong><br>検索窓で<strong>「久世静子」</strong>または<strong>「1986年11月」</strong>を調べ、新聞の現象名（<strong>幼児集団ヒステリー</strong>）を入力欄へ入れてください。長谷川さんへの電話も確認しましょう。';
+    hintBody.innerHTML = '<strong>【ヒント：12/21 20:30】</strong><br>検索窓で<strong>「久世静子」</strong>または<strong>「1986年11月」</strong>を調べ、報じられた現象名（<strong>幼児集団ヒステリー</strong>）を入力欄へ入れてください。長谷川さんへの電話も確認しましょう。';
   } else if (!state.unlockedPages.includes('b03')) {
     hintBody.innerHTML = '<strong>【ヒント：12/22 22:10】</strong><br>長谷川さんの電話に出た<strong>「森田健太」</strong>を検索し、SNS投稿にある広報誌名（<strong>すくすく</strong>）を入力欄へ入れてください。健太さんへの電話も確認しましょう。';
   } else if (!state.unlockedPages.includes('b04')) {
@@ -2928,6 +2996,7 @@ function openDocument(entry, feedbackEl) {
   }
 
   document.getElementById('search-results-box').classList.remove('open');
+  closeSearchHistory();
   syncMoodTheme();
   renderArchive();
   syncDroneAudio();
@@ -2937,15 +3006,16 @@ function openDocument(entry, feedbackEl) {
   }
 }
 
-document.getElementById('search-form').addEventListener('submit', (e) => {
-  e.preventDefault();
+// ===== 検索処理（履歴記録対応） =====
+function executeSearch(rawInput) {
   const inputEl = document.getElementById('search-input');
   const feedback = document.getElementById('search-feedback');
   const srBox = document.getElementById('search-results-box');
   const srList = document.getElementById('sr-list');
-  const rawQuery = inputEl.value.trim();
+  const rawQuery = (rawInput || '').trim();
   const query = normalize(rawQuery);
   srBox.classList.remove('open');
+  closeSearchHistory();
 
   if (!query) {
     feedback.className = 'search-feedback';
@@ -2969,12 +3039,16 @@ document.getElementById('search-form').addEventListener('submit', (e) => {
   const locked = matched.filter(entry => !available.includes(entry));
 
   if (available.length === 1) {
+    const code = DOCUMENTS[available[0].id].code;
+    recordSearchHistory(rawQuery, 'hit', code);
     openDocument(available[0], feedback);
-    inputEl.value = '';
+    if (inputEl) inputEl.value = '';
     return;
   }
 
   if (available.length > 1) {
+    const codes = available.map(e => DOCUMENTS[e.id].code).join(', ');
+    recordSearchHistory(rawQuery, 'hit', codes);
     playSound('hit');
     feedback.className = 'search-feedback hit';
     feedback.textContent = `「${rawQuery}」で ${available.length} 件の資料が見つかりました。一覧から選択してください。`;
@@ -2994,7 +3068,7 @@ document.getElementById('search-form').addEventListener('submit', (e) => {
       `;
       item.addEventListener('click', () => {
         openDocument(entry, feedback);
-        inputEl.value = '';
+        if (inputEl) inputEl.value = '';
       });
       srList.appendChild(item);
     });
@@ -3003,6 +3077,7 @@ document.getElementById('search-form').addEventListener('submit', (e) => {
   }
 
   if (locked.length > 0) {
+    recordSearchHistory(rawQuery, 'locked', '今は閲覧不可');
     playSound('miss');
     feedback.className = 'search-feedback warn';
     feedback.textContent = `「${rawQuery}」に関連する記録がありますが、物語や聞き込みをもう少し進めると閲覧できます。`;
@@ -3013,6 +3088,7 @@ document.getElementById('search-form').addEventListener('submit', (e) => {
     item.words.some(w => normalize(w) === query || (query.length >= 2 && query.includes(normalize(w))))
   );
   if (eerie && state.deadEndReached) {
+    recordSearchHistory(rawQuery, 'eerie', '該当資料なし');
     playSound('eerie');
     triggerVibrate([60]);
     feedback.className = 'search-feedback eerie';
@@ -3020,9 +3096,35 @@ document.getElementById('search-form').addEventListener('submit', (e) => {
     return;
   }
 
+  recordSearchHistory(rawQuery, 'miss', '該当なし');
   playSound('miss');
   feedback.className = 'search-feedback miss';
   feedback.textContent = `「${rawQuery}」に一致する資料は見つかりませんでした。`;
+}
+
+document.getElementById('search-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const inputEl = document.getElementById('search-input');
+  executeSearch(inputEl ? inputEl.value : '');
+});
+
+// 検索欄を押した・フォーカスしたときに履歴を表示
+const searchInputEl = document.getElementById('search-input');
+if (searchInputEl) {
+  searchInputEl.addEventListener('focus', () => openSearchHistory());
+  searchInputEl.addEventListener('click', () => openSearchHistory());
+}
+
+const shCloseBtn = document.getElementById('sh-close');
+if (shCloseBtn) {
+  shCloseBtn.addEventListener('click', () => closeSearchHistory());
+}
+
+document.addEventListener('click', (e) => {
+  const area = document.querySelector('.search-box-area');
+  if (area && !area.contains(e.target)) {
+    closeSearchHistory();
+  }
 });
 
 document.getElementById('sr-close').addEventListener('click', () => {
@@ -3083,18 +3185,20 @@ document.getElementById('btn-mode').addEventListener('click', () => {
 });
 
 document.getElementById('btn-reset').addEventListener('click', () => {
-  if (!confirm('物語の進行・聞き込み履歴・資料・黒塗り状態を最初からリセットしますか？')) return;
+  if (!confirm('物語の進行・聞き込み履歴・資料・検索履歴・黒塗り状態を最初からリセットしますか？')) return;
   cleanupPaintEffects();
   stopDrone(true);
   localStorage.removeItem(STORAGE_KEY);
   state = createDefaultState();
   document.getElementById('search-results-box').classList.remove('open');
+  closeSearchHistory();
   document.getElementById('search-feedback').className = 'search-feedback';
   document.getElementById('search-feedback').textContent = 'READY: 検索語を入力してください。';
   updateModeButton();
   syncMoodTheme();
   renderStory();
   renderArchive();
+  renderSearchHistory();
   switchMobileTab('story', false);
   document.getElementById('mode-overlay').classList.add('open');
 });
@@ -3109,6 +3213,7 @@ updateModeButton();
 syncMoodTheme();
 renderStory();
 renderArchive();
+renderSearchHistory();
 switchMobileTab(state.mobileTab || 'story', false);
 if (!state.visualMode) {
   document.getElementById('mode-overlay').classList.add('open');
