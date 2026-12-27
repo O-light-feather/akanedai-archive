@@ -253,6 +253,17 @@
     .mode-badge.mild { background: #e8f5ef; border: 1px solid #96ccb4; color: #2b694f; }
     .mode-card-title { font-size: 1rem; font-weight: 700; color: #1a1816; }
     .mode-card-text { font-size: 0.8rem; color: #5c564d; line-height: 1.65; }
+    .mode-warn {
+      margin-top: 2px;
+      padding: 7px 9px;
+      background: #fdf0f0;
+      border: 1px solid #e0a6a6;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      color: #8c2626;
+      line-height: 1.55;
+      font-weight: 700;
+    }
     .mode-note { margin-top: 16px; font-family: var(--mono); font-size: 0.74rem; color: #7a7368; text-align: center; }
 
     /* ===== Header ===== */
@@ -540,7 +551,8 @@
       color: var(--text-strong); border-radius: 5px; font-size: 0.86rem; cursor: pointer; line-height: 1.5; transition: all 0.15s;
     }
     .btn-q:hover:not(:disabled) { border-color: var(--accent-bright); background: var(--chat-me); }
-    .btn-q:disabled { opacity: 0.45; cursor: default; text-decoration: line-through; }
+    .btn-q.asked { opacity: 0.45; cursor: default; text-decoration: line-through; }
+    .btn-q.locked { opacity: 0.58; cursor: not-allowed; border-style: dashed; color: var(--text-dim); }
     .btn-call-start {
       width: 100%; padding: 11px 16px; background: #2f6b52; color: #fff; border: none; border-radius: 5px;
       font-size: 0.9rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -621,6 +633,12 @@
     }
     .sh-item:hover { border-color: var(--accent-bright); }
     .sh-word { color: var(--text-strong); font-weight: 700; word-break: break-all; }
+    .sh-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .sh-badge {
       font-family: var(--mono);
       font-size: 0.68rem;
@@ -636,6 +654,23 @@
     body.mood-2 .sh-badge.hit, body.mood-3 .sh-badge.hit { color: #7ac998; }
     body.mood-2 .sh-badge.locked, body.mood-3 .sh-badge.locked { color: #e0b366; }
     body.mood-2 .sh-badge.eerie, body.mood-3 .sh-badge.eerie { color: #f08080; }
+    .sh-del-btn {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sh-del-btn:hover {
+      color: #c93b3b;
+      border-color: #c93b3b;
+      background: rgba(201, 59, 59, 0.1);
+    }
 
     .search-results-box { display: none; margin-top: 9px; background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: 4px; padding: 9px 10px; }
     .search-results-box.open { display: block; }
@@ -817,6 +852,9 @@
           <div class="mode-card-title">リアル版（写真・実写風）</div>
           <div class="mode-card-text">
             実写風の資料写真に加え、後半の耳鳴り・画面揺れ・グリッチ・振動などの演出をすべて標準強度で再生します。
+          </div>
+          <div class="mode-warn">
+            ⚠ 怖い音や、突然びっくりする演出（どっきり要素）が含まれます。心臓の弱い方やホラー演出が苦手な方はご注意ください。
           </div>
         </button>
 
